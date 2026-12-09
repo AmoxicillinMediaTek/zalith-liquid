@@ -164,18 +164,10 @@ fun LauncherSettingsScreen(
                         updateOperation = { customColorOperation = it }
                     )
 
-                    SwitchSettingsCard(
+                    EnumSettingsCard(
                         modifier = Modifier.fillMaxWidth(),
                         position = CardPosition.Top,
                         outerShape = 36.dp,
-                        unit = LauncherSettings.launcherLiquidGlass,
-                        title = stringResource(R.string.settings_launcher_liquid_glass_title),
-                        summary = stringResource(R.string.settings_launcher_liquid_glass_summary)
-                    )
-
-                    EnumSettingsCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        position = CardPosition.Middle,
                         unit = LauncherSettings.launcherColorTheme,
                         title = stringResource(R.string.settings_launcher_color_theme_title),
                         summary = stringResource(R.string.settings_launcher_color_theme_summary),

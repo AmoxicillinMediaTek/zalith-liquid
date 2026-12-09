@@ -43,7 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.movtery.zalithlauncher.ui.liquidglass.liquidGlass
+import com.movtery.zalithlauncher.ui.liquidglass.glass
 import com.movtery.zalithlauncher.ui.screens.content.elements.DisabledAlpha
 
 /**
@@ -90,20 +90,22 @@ fun TextRailItem(
             .alpha(if (enabled) 1f else DisabledAlpha)
     ) {
         //背景扩散动画（液态玻璃胶囊）
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .alpha(animationProgress)
-                .liquidGlass(
-                    shape = shape,
-                    tint = backgroundColor,
-                    blurRadius = 8.dp,
-                    surfaceAlpha = 0.42f,
-                    lens = true,
-                    lensHeight = 8.dp,
-                    lensAmount = 16.dp
-                )
-        )
+        if (animationProgress > 0f) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .alpha(animationProgress)
+                    .glass(
+                        shape = shape,
+                        tint = backgroundColor,
+                        blurRadius = 8.dp,
+                        surfaceAlpha = 0.42f,
+                        lens = true,
+                        lensHeight = 8.dp,
+                        lensAmount = 16.dp
+                    )
+            )
+        }
 
         val paddingLeft by animateDpAsState(
             if (selected) selectedPadding.calculateLeftPadding(LayoutDirection.Ltr) else unSelectedPadding.calculateLeftPadding(LayoutDirection.Ltr)

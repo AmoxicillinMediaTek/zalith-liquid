@@ -35,8 +35,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.setting.LauncherSettings
-import com.movtery.zalithlauncher.ui.liquidglass.isLiquidGlassActive
-import com.movtery.zalithlauncher.ui.liquidglass.liquidGlass
+import com.movtery.zalithlauncher.ui.liquidglass.isGlassEnabled
+import com.movtery.zalithlauncher.ui.liquidglass.glass
 import com.movtery.zalithlauncher.ui.screens.content.elements.backgroundGlass
 import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.cardTitleColor
@@ -70,9 +70,9 @@ fun BackgroundCard(
     border: BorderStroke? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val glassActive = isLiquidGlassActive()
+    val glassActive = isGlassEnabled()
     Card(
-        modifier = modifier.liquidGlass(
+        modifier = modifier.glass(
             shape = shape,
             tint = colors.containerColor,
             blurRadius = 10.dp,
@@ -118,9 +118,9 @@ fun BackgroundCard(
     enabled: Boolean = true,
     content: @Composable @UiComposable ColumnScope.() -> Unit
 ) {
-    val glassActive = isLiquidGlassActive()
+    val glassActive = isGlassEnabled()
     Card(
-        modifier = modifier.liquidGlass(
+        modifier = modifier.glass(
             shape = shape,
             tint = colors.containerColor,
             blurRadius = 10.dp,

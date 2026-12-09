@@ -71,12 +71,6 @@ object LauncherSettings : SettingsRegistry() {
     val launcherFestivalEffects = boolSetting("launcherFestivalEffects", true)
 
     /**
-     * 启动器液态玻璃视觉效果
-     * Android 12 以下自动回退为普通半透明表面
-     */
-    val launcherLiquidGlass = boolSetting("launcherLiquidGlass", true)
-
-    /**
      * 启用页面切换动画
      */
     val launcherSwapAnimEnabled = boolSetting("launcherSwapAnimEnabled", true)

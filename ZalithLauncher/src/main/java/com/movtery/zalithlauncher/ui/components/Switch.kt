@@ -45,12 +45,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.R
-import com.movtery.zalithlauncher.ui.liquidglass.liquidGlass
+import com.movtery.zalithlauncher.ui.liquidglass.glass
 
 /**
  * 带液态玻璃滑块开关。
  *
- * 轨道沿用 Material 的 [SwitchColors]，滑块使用 [liquidGlass]；
+ * 轨道沿用 Material 的 [SwitchColors]，滑块使用 [glass]；
  * 在没有背景层或不支持 RenderEffect 的设备上自动回退为普通滑块。
  */
 @Composable
@@ -98,7 +98,7 @@ fun DefaultSwitch(
             modifier = Modifier
                 .offset(x = thumbOffset)
                 .size(28.dp)
-                .liquidGlass(
+                .glass(
                     shape = CircleShape,
                     tint = thumbTint,
                     blurRadius = 4.dp,

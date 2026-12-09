@@ -73,10 +73,9 @@ import com.movtery.zalithlauncher.ui.guide.GuideKeys
 import com.movtery.zalithlauncher.ui.guide.GuideProgress
 import com.movtery.zalithlauncher.ui.guide.NextTipLabel
 import com.movtery.zalithlauncher.ui.guide.rememberAppGuides
-import com.movtery.zalithlauncher.ui.liquidglass.isLiquidGlassActive
+import com.movtery.zalithlauncher.ui.liquidglass.isGlassEnabled
 import com.movtery.zalithlauncher.ui.liquidglass.LiquidGlassWallpaper
 import com.movtery.zalithlauncher.ui.liquidglass.LocalGlassBackdrop
-import com.movtery.zalithlauncher.ui.liquidglass.supportsLiquidGlassEffects
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.content.elements.Background
@@ -366,10 +365,13 @@ class MainActivity : BaseAppCompatActivity() {
                             drawContent()
                         }
                     }
-                    val backdrop = rememberLayerBackdrop(onDraw = backdropOnDraw)
-                    val glassEnabled = isLiquidGlassActive()
-                    // 只有支持 RenderEffect 且用户开启时才录制背景层，避免无意义的每帧拷贝。
-                    val useBackdrop = glassEnabled && supportsLiquidGlassEffects()
+                    // NONE 档位下完全不创建背景层，避免任何离屏捕获。
+                    val glassEnabled = isGlassEnabled()
+                    val backdrop = if (glassEnabled) {
+                        rememberLayerBackdrop(onDraw = backdropOnDraw)
+                    } else {
+                        null
+                    }
                     val backgroundOpacity = LauncherSettings.launcherBackgroundOpacity.state / 100f
 
                     Box(modifier = Modifier.fillMaxSize()) {
@@ -377,7 +379,7 @@ class MainActivity : BaseAppCompatActivity() {
                             modifier = Modifier
                                 .fillMaxSize()
                                 .then(
-                                    if (useBackdrop) Modifier.layerBackdrop(backdrop) else Modifier
+                                    if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier
                                 )
                         ) {
                             LiquidGlassWallpaper(modifier = Modifier.fillMaxSize())
@@ -393,7 +395,7 @@ class MainActivity : BaseAppCompatActivity() {
                         }
 
                         CompositionLocalProvider(
-                            LocalGlassBackdrop provides if (useBackdrop) backdrop else null
+                            LocalGlassBackdrop provides backdrop
                         ) {
                             MainScreen(
                                 screenBackStackModel = screenBackStackModel,

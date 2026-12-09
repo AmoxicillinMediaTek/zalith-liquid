@@ -45,6 +45,7 @@ import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.setting.loadAllSettings
 import com.movtery.zalithlauncher.ui.activities.showFatalError
 import com.movtery.zalithlauncher.ui.activities.showLauncherCrash
+import com.movtery.zalithlauncher.ui.liquidglass.GlassTierState
 import com.movtery.zalithlauncher.utils.device.Architecture
 import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.utils.network.TLSSecurity
@@ -66,6 +67,9 @@ class ZLApplication : Application(), SingletonImageLoader.Factory {
             GlobalContext = this@ZLApplication
             TLSSecurity.install()
             refreshContext(this)
+
+            // 自动画质档位只在启动时计算一次，之后全程复用常量
+            GlassTierState.init(this)
 
             Fishnet.init(this, PathManager.DIR_NATIVE_LOGS.absolutePath)
             MMKV.initialize(this)

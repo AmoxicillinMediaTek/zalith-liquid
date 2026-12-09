@@ -2256,10 +2256,6 @@
     <string name="settings_launcher_color_theme_summary">Customize launcher colors</string>
     <!-- Label in the custom color dialog above the palette style list -->
     <string name="settings_launcher_color_theme_style">Palette Style</string>
-    <!-- Title of the liquid glass switch in Launcher settings -->
-    <string name="settings_launcher_liquid_glass_title">Liquid Glass</string>
-    <!-- Description of the liquid glass switch in Launcher settings -->
-    <string name="settings_launcher_liquid_glass_summary">Frosted, refractive glass panels and controls</string>
     <!-- Title of the dark mode picker in Launcher settings -->
     <string name="settings_launcher_dark_mode_title">Dark Mode</string>
     <!-- Title of the launcher language picker in Launcher settings -->

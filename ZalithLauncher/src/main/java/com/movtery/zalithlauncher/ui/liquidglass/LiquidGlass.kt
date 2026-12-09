@@ -18,8 +18,8 @@
 
 package com.movtery.zalithlauncher.ui.liquidglass
 
-import android.os.Build
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -40,7 +40,6 @@ import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.effects.blur
 import com.kyant.backdrop.effects.lens
 import com.kyant.backdrop.effects.vibrancy
-import com.movtery.zalithlauncher.setting.LauncherSettings
 
 /**
  * 根界面记录下来的背景层，供所有液态玻璃组件折射采样。
@@ -48,84 +47,53 @@ import com.movtery.zalithlauncher.setting.LauncherSettings
  */
 val LocalGlassBackdrop = compositionLocalOf<LayerBackdrop?> { null }
 
-enum class GlassCapability {
-    /** Android 11 及以下：没有 RenderEffect，使用普通半透明表面 */
-    NONE,
-
-    /** Android 12/12L：可模糊与调色，但没有运行时着色器 */
-    BLUR,
-
-    /** Android 13+：完整效果（模糊 + 折射透镜） */
-    FULL
-}
-
-fun currentGlassCapability(): GlassCapability = when {
-    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> GlassCapability.FULL
-    Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> GlassCapability.BLUR
-    else -> GlassCapability.NONE
-}
-
 /**
- * 用户是否开启了液态玻璃外观。
+ * 液态玻璃表面。所有界面只调用这一个入口，绝不直接使用 drawBackdrop。
  *
- * 注意：低版本系统上开启后不会折射/模糊，而是使用半透明表面回退，
- * 因此这里只反映用户设置，具体效果由 [liquidGlass] 按 [GlassCapability] 选择。
- */
-@Composable
-fun isLiquidGlassActive(enabled: Boolean = true): Boolean {
-    if (!enabled) return false
-    return LauncherSettings.launcherLiquidGlass.state
-}
-
-/**
- * 当前设备是否支持 RenderEffect（Android 12+），可用于采样背景层。
- */
-fun supportsLiquidGlassEffects(): Boolean = currentGlassCapability() != GlassCapability.NONE
-
-/**
- * 液态玻璃表面。
- *
- * - Android 13+：vibrancy + blur + 可选 lens
- * - Android 12/12L：vibrancy + blur，无 lens
- * - 更低版本、用户关闭开关或没有 [LocalGlassBackdrop] 时：普通半透明 Material 表面
+ * 效果按 [GlassTierState] 自动选择：
+ * - [GlassTier.NONE] 或没有背景层：[tint] 半透明表面 + 1dp 细描边，不创建离屏层。
+ * - [GlassTier.LITE]：vibrancy + 单次模糊 + 着色，无透镜折射。
+ * - [GlassTier.FULL]：在 LITE 基础上，仅当 [lens] 为 true 且形状为 [CornerBasedShape] 时叠加透镜折射。
  *
  * @param shape 玻璃形状，lens 必须为 [CornerBasedShape]
- * @param tint 表面着色，应来自 MaterialTheme.colorScheme
+ * @param tint 表面着色，应来自 [MaterialTheme.colorScheme]
  * @param surfaceAlpha 着色层不透明度，用于平衡可读性
- * @param lens 是否启用边缘折射（仅小尺寸或胶囊形状建议开启）
+ * @param lens 是否允许边缘折射（仅小尺寸或胶囊形状建议开启，FULL 档位才生效）
  */
 @Composable
-fun Modifier.liquidGlass(
+fun Modifier.glass(
     shape: Shape = RoundedCornerShape(24.dp),
     tint: Color = MaterialTheme.colorScheme.surfaceBright,
-    blurRadius: Dp = 8.dp,
-    surfaceAlpha: Float = 0.45f,
+    blurRadius: Dp = 10.dp,
+    surfaceAlpha: Float = 0.55f,
     lens: Boolean = false,
     lensHeight: Dp = 8.dp,
     lensAmount: Dp = 16.dp,
     hueTint: Boolean = false,
     enabled: Boolean = true
 ): Modifier {
-    val userEnabled = LauncherSettings.launcherLiquidGlass.state
-    val capability = currentGlassCapability()
+    val tier = GlassTierState.current
     val backdrop = LocalGlassBackdrop.current
 
-    if (!enabled || !userEnabled) {
-        // 用户关闭或组件禁用：保持完全不透明，避免误以为玻璃仍在工作。
-        return this.background(color = tint, shape = shape)
+    if (!enabled || tier == GlassTier.NONE || backdrop == null) {
+        // 普通半透明 Material 表面 + 细描边，保证低端机上文字依然清晰。
+        val surface = tint.copy(alpha = tint.alpha * 0.85f)
+        return this
+            .background(color = surface, shape = shape)
+            .border(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f),
+                shape = shape
+            )
     }
 
-    if (capability == GlassCapability.NONE || backdrop == null) {
-        // 系统不支持或没有背景层（预览、独立窗口）：普通半透明 Material 表面。
-        return this.background(color = tint.copy(alpha = tint.alpha * 0.94f), shape = shape)
-    }
-
-    val useLens = lens && capability == GlassCapability.FULL && shape is CornerBasedShape
+    val useLens = tier == GlassTier.FULL && lens && shape is CornerBasedShape
 
     return this.drawBackdrop(
         backdrop = backdrop,
         shape = { shape },
         effects = {
+            // 顺序必须为：颜色滤镜 -> 模糊 -> 折射。
             vibrancy()
             blur(blurRadius.toPx())
             if (useLens) {
@@ -142,8 +110,8 @@ fun Modifier.liquidGlass(
 }
 
 /**
- * 启动器背景的液态玻璃底图：跟随主题的柔和渐变与色块。
- * 放在 layerBackdrop 内，让玻璃面板有内容可以折射。
+ * 启动器背景的液态玻璃底图：跟随主题的柔和静态渐变与色块。
+ * 放在 layerBackdrop 内，让玻璃面板有内容可以折射；不含任何动画。
  */
 @Composable
 fun LiquidGlassWallpaper(modifier: Modifier = Modifier) {

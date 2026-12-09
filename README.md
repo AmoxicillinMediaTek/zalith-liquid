@@ -1,7 +1,7 @@
 # Zalith Launcher 2
 
 > [!NOTE]
-> **Zalith Liquid** is an unofficial, modified build of [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2) by MovTery and contributors, based on upstream commit [`a2e3ef5bd355d63cd945d4a275a0f94d41152aaa`](https://github.com/ZalithLauncher/ZalithLauncher2/commit/a2e3ef5bd355d63cd945d4a275a0f94d41152aaa). It is distributed under the GNU GPL v3.0, with a changed program name and application id (`zalith.dev.liquid`) as required by the license. This fork adds a Liquid Glass interface and is not affiliated with the upstream project.
+> **Zalith Liquid** is an unofficial, modified build of [ZalithLauncher2](https://github.com/ZalithLauncher/ZalithLauncher2) by MovTery and contributors, based on upstream commit [`a2e3ef5bd355d63cd945d4a275a0f94d41152aaa`](https://github.com/ZalithLauncher/ZalithLauncher2/commit/a2e3ef5bd355d63cd945d4a275a0f94d41152aaa). It is distributed under the GNU GPL v3.0, with a changed program name and application id (`zalith.dev.liquid`) as required by the license. This fork adds a Liquid Glass interface and is not affiliated with the upstream project. The glass quality tier is detected automatically at startup (Android 13+, RAM, CPU cores and SoC class); devices that cannot sustain it fall back to a plain semi-transparent surface.
 
 ![Downloads](https://img.shields.io/github/downloads/ZalithLauncher/ZalithLauncher2/total)
 [![Sponsor](https://img.shields.io/badge/sponsor-30363D?logo=GitHub-Sponsors)](https://afdian.com/a/MovTery)

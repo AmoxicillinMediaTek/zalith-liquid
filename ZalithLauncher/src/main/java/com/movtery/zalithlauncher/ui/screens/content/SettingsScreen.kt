@@ -53,7 +53,7 @@ import com.movtery.zalithlauncher.ui.components.MarqueeText
 import com.movtery.zalithlauncher.ui.components.animated
 import com.movtery.zalithlauncher.ui.components.fadeEdge
 import com.movtery.zalithlauncher.ui.components.rememberAnimatedContext
-import com.movtery.zalithlauncher.ui.liquidglass.liquidGlass
+import com.movtery.zalithlauncher.ui.liquidglass.glass
 import com.movtery.zalithlauncher.ui.screens.NestedNavDisplay
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
@@ -139,7 +139,7 @@ private fun TabMenu(
             .fadeEdge(scrollState)
             .width(IntrinsicSize.Min)
             .padding(start = 8.dp, top = 4.dp, bottom = 4.dp)
-            .liquidGlass(
+            .glass(
                 shape = RoundedCornerShape(28.dp),
                 tint = MaterialTheme.colorScheme.surfaceContainerLow,
                 blurRadius = 12.dp,
@@ -175,7 +175,7 @@ private fun TabMenu(
                         modifier = Modifier
                             .then(
                                 if (selected) {
-                                    Modifier.liquidGlass(
+                                    Modifier.glass(
                                         shape = CircleShape,
                                         tint = MaterialTheme.colorScheme.secondaryContainer,
                                         blurRadius = 8.dp,

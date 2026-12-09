@@ -87,8 +87,8 @@ import com.movtery.zalithlauncher.ui.components.BackgroundCard
 import com.movtery.zalithlauncher.ui.components.CardTitleLayout
 import com.movtery.zalithlauncher.ui.components.TextRailItem
 import com.movtery.zalithlauncher.ui.guide.sendStartGuideOnce
-import com.movtery.zalithlauncher.ui.liquidglass.isLiquidGlassActive
-import com.movtery.zalithlauncher.ui.liquidglass.liquidGlass
+import com.movtery.zalithlauncher.ui.liquidglass.isGlassEnabled
+import com.movtery.zalithlauncher.ui.liquidglass.glass
 import com.movtery.zalithlauncher.ui.screens.BackStackNavKey
 import com.movtery.zalithlauncher.ui.screens.NavStateHost
 import com.movtery.zalithlauncher.ui.screens.NestedNavDisplay
@@ -163,7 +163,7 @@ fun MainScreen(
 
     val isBackgroundValid = LocalBackgroundViewModel.current?.isValid == true
     val launcherBackgroundOpacity = LauncherSettings.launcherBackgroundOpacity.state.toFloat() / 100f
-    val glassActive = isLiquidGlassActive()
+    val glassActive = isGlassEnabled()
 
     val backgroundColor = if (glassActive) {
         Color.Transparent
@@ -280,7 +280,7 @@ private fun <E: TitledNavKey> TopBar(
         ConstraintLayout(
             modifier = modifier
                 .padding(horizontal = 8.dp, vertical = 4.dp)
-                .liquidGlass(
+                .glass(
                     shape = RoundedCornerShape(22.dp),
                     tint = MaterialTheme.colorScheme.surfaceContainerHigh,
                     blurRadius = 10.dp,

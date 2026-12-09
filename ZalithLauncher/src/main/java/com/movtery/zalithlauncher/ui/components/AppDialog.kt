@@ -82,25 +82,27 @@ fun AppAlertDialog(
     tonalElevation: Dp = AlertDialogDefaults.TonalElevation,
     properties: DialogProperties = DialogProperties()
 ) {
-    AlertDialog(
-        onDismissRequest = onDismissRequest,
-        confirmButton = {
-            DialogFullScreenEffect()
-            confirmButton()
-        },
-        modifier = modifier,
-        dismissButton = dismissButton,
-        icon = icon,
-        title = title,
-        text = text,
-        shape = shape,
-        containerColor = containerColor,
-        iconContentColor = iconContentColor,
-        titleContentColor = titleContentColor,
-        textContentColor = textContentColor,
-        tonalElevation = tonalElevation,
-        properties = properties.toFullSpanProperties()
-    )
+    CompositionLocalProvider(LocalGlassBackdrop provides null) {
+        AlertDialog(
+            onDismissRequest = onDismissRequest,
+            confirmButton = {
+                DialogFullScreenEffect()
+                confirmButton()
+            },
+            modifier = modifier,
+            dismissButton = dismissButton,
+            icon = icon,
+            title = title,
+            text = text,
+            shape = shape,
+            containerColor = containerColor,
+            iconContentColor = iconContentColor,
+            titleContentColor = titleContentColor,
+            textContentColor = textContentColor,
+            tonalElevation = tonalElevation,
+            properties = properties.toFullSpanProperties()
+        )
+    }
 }
 
 @Composable

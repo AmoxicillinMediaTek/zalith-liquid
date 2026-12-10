@@ -66,6 +66,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.movtery.zalithlauncher.setting.LauncherSettings
+import com.movtery.zalithlauncher.ui.liquidglass.glass
+import com.movtery.zalithlauncher.ui.liquidglass.isGlassEnabled
 import com.movtery.zalithlauncher.ui.screens.content.elements.DisabledAlpha
 import com.movtery.zalithlauncher.ui.screens.content.elements.backgroundGlass
 import com.movtery.zalithlauncher.ui.theme.cardColor
@@ -90,9 +92,23 @@ fun SimpleTextInputField(
     imePanEnabled: Boolean = true,
     enabled: Boolean = true,
 ) {
+    val glassActive = isGlassEnabled()
+
     Surface(
-        modifier = if (imePanEnabled) modifier.imePanAnchor() else modifier,
-        color = color,
+        modifier = (if (imePanEnabled) modifier.imePanAnchor() else modifier)
+            .then(
+                if (glassActive) {
+                    Modifier.glass(
+                        shape = shape,
+                        tint = color,
+                        blurRadius = 10.dp,
+                        surfaceAlpha = 0.5f
+                    )
+                } else {
+                    Modifier
+                }
+            ),
+        color = if (glassActive) Color.Transparent else color,
         contentColor = if (enabled) contentColor else contentColor.copy(alpha = DisabledAlpha),
         shape = shape
     ) {
@@ -101,7 +117,7 @@ fun SimpleTextInputField(
         BasicTextField(
             modifier = Modifier
                 .wrapContentHeight()
-                .backgroundGlass(blur, color, influencedByBackground)
+                .backgroundGlass(blur, color, influencedByBackground && !glassActive)
                 .padding(contextPadding),
             value = value,
             onValueChange = { new ->

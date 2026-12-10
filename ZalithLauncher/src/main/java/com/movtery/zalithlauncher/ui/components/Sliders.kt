@@ -30,24 +30,23 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderColors
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.ui.liquidglass.controls.LiquidSlider
 import com.movtery.zalithlauncher.ui.screens.content.elements.DisabledAlpha
 import com.movtery.zalithlauncher.utils.math.addBigDecimal
 import com.movtery.zalithlauncher.utils.math.subtractBigDecimal
@@ -55,7 +54,7 @@ import java.text.DecimalFormat
 
 /**
  * 简单的文本滑动条，支持实时显示当前滑动条的数值，支持显示自定义数值的单位
- * @param shorter 是否使用更短的指示器的滑动条
+ * @param shorter 是否使用更短的指示器的滑动条（保留参数以兼容调用方）
  */
 @Composable
 fun SimpleTextSlider(
@@ -88,6 +87,16 @@ fun SimpleTextSlider(
         if (finished) onValueChangeFinished?.invoke()
     }
 
+    fun snapIfNeeded(newValue: Float): Float {
+        if (steps <= 0) return newValue
+        val interval = (valueRange.endInclusive - valueRange.start) / (steps + 1)
+        if (interval <= 0f) return newValue
+        val snapped = valueRange.start + kotlin.math.round((newValue - valueRange.start) / interval) * interval
+        return snapped.coerceIn(valueRange)
+    }
+
+    var lastValue by remember { mutableFloatStateOf(value) }
+
     LaunchedEffect(Unit) {
         //检查值是否被刻意的修改为超出范围
         if (value !in valueRange) {
@@ -101,27 +110,28 @@ fun SimpleTextSlider(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (shorter) {
-            IndicatorSlider(
-                value = value,
-                enabled = enabled,
-                onValueChange = { changeValue(it, false) },
-                onValueChangeFinished = onValueChangeFinished,
-                valueRange = valueRange,
-                steps = steps,
-                modifier = Modifier.weight(1f)
-            )
-        } else {
-            Slider(
-                value = value,
-                enabled = enabled,
-                onValueChange = { changeValue(it, false) },
-                onValueChangeFinished = onValueChangeFinished,
-                valueRange = valueRange,
-                steps = steps,
-                modifier = Modifier.weight(1f)
-            )
-        }
+        LiquidSlider(
+            modifier = Modifier.weight(1f),
+            value = { value },
+            enabled = enabled,
+            onValueChange = {
+                lastValue = it
+                changeValue(it, false)
+            },
+            onValueChangeFinished = {
+                val snapped = snapIfNeeded(lastValue)
+                if (snapped != lastValue) {
+                    changeValue(snapped, false)
+                }
+                onValueChangeFinished?.invoke()
+            },
+            valueRange = valueRange,
+            visibilityThreshold = if (steps > 0) {
+                ((valueRange.endInclusive - valueRange.start) / (steps + 1)) * 0.25f
+            } else {
+                0.01f
+            }
+        )
         Surface(
             modifier = Modifier
                 .alpha(alpha = if (enabled) 1f else DisabledAlpha)
@@ -207,43 +217,17 @@ fun IndicatorSlider(
     @IntRange(from = 0) steps: Int = 0,
     colors: SliderColors = SliderDefaults.colors()
 ) {
-    /** Slider顶部需要裁切的像素 */
-    val sliderTopCut = with(LocalDensity.current) { 8.dp.toPx().toInt() }
-    /** Slider底部需要裁切的像素 */
-    val sliderBottomCut = with(LocalDensity.current) { 6.dp.toPx().toInt() }
-    Layout(
+    LiquidSlider(
         modifier = modifier,
-        content = {
-            val state = rememberSliderState(
-                value = value,
-                steps = steps,
-                trackRange = valueRange,
-            )
-            Slider(
-                state = state,
-                onValueChange = { value ->
-                    onValueChange(value)
-                    state.value = value
-                },
-                enabled = enabled,
-                onValueChangeFinished = onValueChangeFinished,
-                interactionSource = interactionSource,
-                colors = colors,
-                thumb = {
-                    SliderDefaults.Thumb(
-                        interactionSource = interactionSource,
-                        colors = colors,
-                        enabled = enabled,
-                        thumbSize = DpSize(4.0.dp, 18.5.dp)
-                    )
-                }
-            )
+        value = { value },
+        onValueChange = onValueChange,
+        valueRange = valueRange,
+        enabled = enabled,
+        onValueChangeFinished = onValueChangeFinished,
+        visibilityThreshold = if (steps > 0) {
+            ((valueRange.endInclusive - valueRange.start) / (steps + 1)) * 0.25f
+        } else {
+            0.01f
         }
-    ) { measurables, constraints ->
-        val placeable = measurables.first().measure(constraints)
-        val newHeight = (placeable.height - sliderTopCut - sliderBottomCut).coerceAtLeast(0)
-        layout(placeable.width, newHeight) {
-            placeable.place(0, -sliderTopCut)
-        }
-    }
+    )
 }

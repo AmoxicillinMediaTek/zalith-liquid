@@ -71,6 +71,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.movtery.zalithlauncher.ui.liquidglass.controls.LiquidButton
 import com.movtery.zalithlauncher.ui.screens.content.elements.DisabledAlpha
 import kotlinx.coroutines.launch
 
@@ -222,13 +223,11 @@ fun BaseIconTextButton(
     enabled: Boolean = true,
     onLongClick: () -> Unit = {},
 ) {
-    Row(
-        modifier = modifier
-            .clip(shape = shape)
-            .combinedClickable(enabled = enabled, onClick = onClick, onLongClick = onLongClick)
-            .padding(PaddingValues(horizontal = 8.dp, vertical = 4.dp))
-            .alpha(if (enabled) 1f else DisabledAlpha),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    LiquidButton(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        onLongClick = onLongClick
     ) {
         icon(Modifier.align(Alignment.CenterVertically))
         Text(

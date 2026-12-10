@@ -18,40 +18,19 @@
 
 package com.movtery.zalithlauncher.ui.components
 
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwitchColors
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
-import com.movtery.zalithlauncher.R
-import com.movtery.zalithlauncher.ui.liquidglass.glass
+import com.movtery.zalithlauncher.ui.liquidglass.controls.LiquidToggle
 
 /**
- * 带液态玻璃滑块开关。
+ * 应用内统一的开关。
  *
- * 轨道沿用 Material 的 [SwitchColors]，滑块使用 [glass]；
- * 在没有背景层或不支持 RenderEffect 的设备上自动回退为普通滑块。
+ * 外观由 iOS 26 风格的 [LiquidToggle] 提供：
+ * FULL / LITE / NONE 三档自动选择实现，[colors] 与 [interactionSource]
+ * 仅为兼容原有调用方而保留。
  */
 @Composable
 fun DefaultSwitch(
@@ -62,72 +41,10 @@ fun DefaultSwitch(
     colors: SwitchColors = SwitchDefaults.colors(),
     interactionSource: MutableInteractionSource? = null
 ) {
-    val source = interactionSource ?: remember { MutableInteractionSource() }
-    val thumbOffset by animateDpAsState(
-        targetValue = if (checked) 20.dp else 0.dp,
-        label = "SwitchThumbOffset"
+    LiquidToggle(
+        selected = { checked },
+        onSelect = onCheckedChange,
+        modifier = modifier,
+        enabled = enabled
     )
-    val trackColor = when {
-        !enabled && checked -> colors.disabledCheckedTrackColor
-        !enabled -> colors.disabledUncheckedTrackColor
-        checked -> colors.checkedTrackColor
-        else -> colors.uncheckedTrackColor
-    }
-    val thumbTint = when {
-        !enabled && checked -> colors.disabledCheckedThumbColor
-        !enabled -> colors.disabledUncheckedThumbColor
-        checked -> colors.checkedThumbColor
-        else -> colors.uncheckedThumbColor
-    }
-
-    Box(
-        modifier = modifier
-            .size(width = 52.dp, height = 32.dp)
-            .clip(RoundedCornerShape(percent = 50))
-            .background(trackColor.copy(alpha = if (enabled) 0.85f else 0.4f))
-            .toggleable(
-                value = checked,
-                onValueChange = onCheckedChange,
-                enabled = enabled,
-                role = Role.Switch,
-                interactionSource = source
-            )
-            .padding(2.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .offset(x = thumbOffset)
-                .size(28.dp)
-                .glass(
-                    shape = CircleShape,
-                    tint = thumbTint,
-                    blurRadius = 4.dp,
-                    surfaceAlpha = 0.30f,
-                    lens = true,
-                    lensHeight = 8.dp,
-                    lensAmount = 14.dp,
-                    enabled = enabled
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            val rotation by animateFloatAsState(
-                targetValue = if (checked) 0f else -180f,
-                label = "SwitchIconRotation"
-            )
-            Crossfade(
-                modifier = Modifier.rotate(rotation),
-                targetState = checked,
-                label = "SwitchIcon"
-            ) { isChecked ->
-                Icon(
-                    modifier = Modifier.size(16.dp),
-                    painter = painterResource(
-                        if (isChecked) R.drawable.ic_check else R.drawable.ic_close
-                    ),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-    }
 }

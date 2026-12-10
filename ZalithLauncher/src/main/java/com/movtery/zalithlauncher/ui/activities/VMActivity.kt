@@ -103,6 +103,8 @@ import com.movtery.zalithlauncher.game.input.AWTCharSender
 import com.movtery.zalithlauncher.game.input.CharacterSenderStrategy
 import com.movtery.zalithlauncher.game.input.LWJGLCharSender
 import com.movtery.zalithlauncher.game.launch.GameLauncher
+import com.movtery.zalithlauncher.game.launch.GameProcessCleaner
+import com.movtery.zalithlauncher.game.launch.GameProcessState
 import com.movtery.zalithlauncher.game.launch.GameService
 import com.movtery.zalithlauncher.game.launch.JvmLaunchInfo
 import com.movtery.zalithlauncher.game.launch.JvmLauncher
@@ -113,6 +115,7 @@ import com.movtery.zalithlauncher.game.launch.handler.GameHandler
 import com.movtery.zalithlauncher.game.launch.handler.HandlerType
 import com.movtery.zalithlauncher.game.launch.handler.JVMHandler
 import com.movtery.zalithlauncher.game.multirt.RuntimesManager
+import com.movtery.zalithlauncher.game.music.InGameMusicPlayer
 import com.movtery.zalithlauncher.game.plugin.PluginLoader
 import com.movtery.zalithlauncher.game.renderer.Renderers
 import com.movtery.zalithlauncher.game.sdl.SdlBridge
@@ -150,8 +153,10 @@ import com.movtery.zalithlauncher.viewmodel.GamepadViewModel
 import com.movtery.zalithlauncher.viewmodel.MusicPlayerViewModel
 import com.movtery.zalithlauncher.viewmodel.NoteWeaverOperation
 import com.movtery.zalithlauncher.viewmodel.NoteWeaverViewModel
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -495,6 +500,19 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // 进程可能被前台服务保活但任务已被划掉；此时 JVM 无法再次启动，必须干净重启进程
+        if (GameProcessState.jvmLaunched && savedInstanceState == null) {
+            android.util.Log.w(
+                "GameProcess",
+                "Stale game JVM detected in a reused process, restarting cleanly"
+            )
+            val relaunch = Intent(intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            finish()
+            ProcessPhoenix.triggerRebirth(this, relaunch)
+            return
+        }
+
         noteWeaverViewModel.attach(this)
 
         //初始化物理鼠标连接检查器
@@ -921,6 +939,9 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
         availableSurfaceTexture = null
         surfaceGeneration++
         getSystemService(DisplayManager::class.java)?.unregisterDisplayListener(displayListener)
+        if (isFinishing) {
+            InGameMusicPlayer.releaseActive()
+        }
         stopAllService()
         vmViewModel.currentLayout?.session?.handler?.onDestroy()
         SdlBridge.reset()
@@ -1309,12 +1330,11 @@ fun runGame(
     version: Version,
     account: Account,
 ) {
-    startGameService(context)
     val intent = Intent(context, VMActivity::class.java).apply {
         putExtra(INTENT_RUN_GAME, true)
         putExtra(INTENT_GAME_CONFIG, LaunchConfig(version, account))
     }
-    context.startActivity(intent)
+    startGameActivity(context, intent)
 }
 
 /**
@@ -1342,18 +1362,34 @@ fun runJar(
         jreName = jreName
     )
 
-    startGameService(context)
-
     val intent = Intent(context, VMActivity::class.java).apply {
         putExtra(INTENT_RUN_JAR, true)
         putExtra(INTENT_JAR_INFO, jvmLaunchInfo)
     }
-    context.startActivity(intent)
+    startGameActivity(context, intent)
 }
 
-private fun startGameService(context: Context) {
-    runCatching {
-        //应用处于后台等受限状态时系统会拒绝启动，此时无需保活，忽略即可
-        context.startService(Intent(context, GameService::class.java))
+/**
+ * 启动游戏 Activity 之前清理孤儿游戏进程，避免复用已启动过 JVM 的残留进程。
+ * 正常情况（没有孤儿进程）保持原有启动路径不变。
+ */
+private fun startGameActivity(context: Context, intent: Intent) {
+    val appContext = context.applicationContext
+    val hasOrphan = runCatching {
+        GameProcessCleaner.hasOrphanGameProcess(appContext)
+    }.getOrDefault(false)
+
+    if (!hasOrphan) {
+        context.startActivity(intent)
+        return
+    }
+
+    CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+        GameProcessCleaner.killOrphanGameProcess(appContext)
+        withContext(Dispatchers.Main) {
+            appContext.startActivity(
+                Intent(intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        }
     }
 }

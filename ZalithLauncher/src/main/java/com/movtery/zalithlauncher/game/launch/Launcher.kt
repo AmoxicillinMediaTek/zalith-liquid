@@ -216,6 +216,8 @@ abstract class Launcher(
         ZLBridge.initializeGameExitHook()
         ZLBridge.chdir(chdir())
 
+        // JVM 在同一进程中只能启动一次；记录状态供再次进入游戏时检测残留进程
+        GameProcessState.jvmLaunched = true
         val exitCode = VMLauncher.launchJVM(args.toTypedArray())
         LoggerBridge.append("Java Exit code: $exitCode")
         return exitCode

@@ -55,8 +55,8 @@ import com.kyant.backdrop.effects.blur
 import com.kyant.backdrop.effects.lens
 import com.kyant.backdrop.effects.vibrancy
 import com.movtery.zalithlauncher.ui.liquidglass.GlassTier
-import com.movtery.zalithlauncher.ui.liquidglass.GlassTierState
 import com.movtery.zalithlauncher.ui.liquidglass.LocalGlassBackdrop
+import com.movtery.zalithlauncher.ui.liquidglass.LocalGlassTier
 import com.movtery.zalithlauncher.ui.liquidglass.glass
 import com.movtery.zalithlauncher.ui.liquidglass.utils.InteractiveHighlight
 import kotlin.math.abs
@@ -66,7 +66,7 @@ import kotlin.math.sin
 import kotlin.math.tanh
 
 /**
- * iOS 26 capsule button. [GlassTierState] chooses the implementation:
+ * iOS 26 capsule button. [LocalGlassTier] chooses the implementation:
  * FULL = full interactive jelly + lens, LITE = translucent capsule with press scale,
  * NONE = plain translucent capsule. Geometry is identical in every tier.
  */
@@ -82,13 +82,15 @@ fun LiquidButton(
     surfaceColor: Color = Color.Unspecified,
     content: @Composable RowScope.() -> Unit
 ) {
+    // 游戏内覆盖层会提供 NONE，强制纯色控件；启动器界面使用自动检测的档位
+    val tier = LocalGlassTier.current
     when {
         !enabled -> PlainLiquidButton(onClick, modifier, enabled, onLongClick, tint, surfaceColor, content)
 
-        GlassTierState.current == GlassTier.FULL && backdrop != null && isInteractive ->
+        tier == GlassTier.FULL && backdrop != null && isInteractive ->
             FullLiquidButton(onClick, backdrop, modifier, enabled, onLongClick, tint, surfaceColor, content)
 
-        GlassTierState.current != GlassTier.NONE ->
+        tier != GlassTier.NONE ->
             PressLiquidButton(onClick, modifier, enabled, onLongClick, tint, surfaceColor, useGlass = true, content)
 
         else ->

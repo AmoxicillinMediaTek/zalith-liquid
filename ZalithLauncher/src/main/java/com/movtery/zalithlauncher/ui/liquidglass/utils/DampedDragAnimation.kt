@@ -129,6 +129,20 @@ class DampedDragAnimation(
         }
     }
 
+    /**
+     * 拖动中直接贴到目标数值（没有弹簧延迟），让拇指严格跟随手指。
+     * 外部数值同步仍然走 [updateValue] 的弹簧动画。
+     */
+    fun dragToValue(value: Float) {
+        val targetValue = value.coerceIn(valueRange)
+        animationScope.launch {
+            launch { valueAnimation.snapTo(targetValue) }
+            if (velocity != 0f) {
+                launch { velocityAnimation.animateTo(0f, velocityAnimationSpec) }
+            }
+        }
+    }
+
     fun animateToValue(value: Float) {
         animationScope.launch {
             mutatorMutex.mutate {

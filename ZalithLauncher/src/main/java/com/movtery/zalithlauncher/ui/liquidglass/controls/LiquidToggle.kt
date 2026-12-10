@@ -66,8 +66,8 @@ import com.kyant.backdrop.highlight.Highlight
 import com.kyant.backdrop.shadow.InnerShadow
 import com.kyant.backdrop.shadow.Shadow
 import com.movtery.zalithlauncher.ui.liquidglass.GlassTier
-import com.movtery.zalithlauncher.ui.liquidglass.GlassTierState
 import com.movtery.zalithlauncher.ui.liquidglass.LocalGlassBackdrop
+import com.movtery.zalithlauncher.ui.liquidglass.LocalGlassTier
 import com.movtery.zalithlauncher.ui.liquidglass.utils.DampedDragAnimation
 import kotlinx.coroutines.flow.collectLatest
 
@@ -78,7 +78,7 @@ private fun toggleTrackColor(isLightTheme: Boolean): Color =
     if (isLightTheme) Color(0xFF787878).copy(0.2f) else Color(0xFF787880).copy(0.36f)
 
 /**
- * iOS 26 pill toggle. The implementation is selected by [GlassTierState]:
+ * iOS 26 pill toggle. The implementation is selected by [LocalGlassTier]:
  * FULL uses the refractive reference design, while LITE and NONE keep the same
  * geometry with a plain white thumb and never capture an offscreen layer.
  */
@@ -90,8 +90,9 @@ fun LiquidToggle(
     enabled: Boolean = true,
     backdrop: Backdrop? = LocalGlassBackdrop.current
 ) {
+    val tier = LocalGlassTier.current
     when {
-        GlassTierState.current == GlassTier.FULL && backdrop != null && enabled ->
+        tier == GlassTier.FULL && backdrop != null && enabled ->
             FullLiquidToggle(selected, onSelect, backdrop, modifier, enabled)
 
         else ->

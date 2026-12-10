@@ -72,7 +72,7 @@ fun Modifier.glass(
     hueTint: Boolean = false,
     enabled: Boolean = true
 ): Modifier {
-    val tier = GlassTierState.current
+    val tier = LocalGlassTier.current
     val backdrop = LocalGlassBackdrop.current
 
     if (!enabled || tier == GlassTier.NONE || backdrop == null) {

@@ -89,9 +89,24 @@ class InGameMusicPlayer(private val context: Context) {
 
     private var player: MediaPlayer? = null
     private var pausedForBackground = false
+    private var released = false
 
     init {
+        active = this
         _library.value = MusicLibrary.load(context)
+    }
+
+    companion object {
+        @Volatile
+        private var active: InGameMusicPlayer? = null
+
+        /**
+         * 释放当前进程中已创建的音乐播放器（如果存在）。
+         * 不会创建新的播放器；可安全地重复调用。
+         */
+        fun releaseActive() {
+            active?.release()
+        }
     }
 
     fun refreshLibrary() {
@@ -295,6 +310,9 @@ class InGameMusicPlayer(private val context: Context) {
     }
 
     fun release() {
+        if (released) return
+        released = true
+        if (active === this) active = null
         scope.cancel()
         runCatching { player?.release() }
         player = null

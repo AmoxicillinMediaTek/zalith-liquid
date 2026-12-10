@@ -27,6 +27,7 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.bridge.LoggerBridge
 import com.movtery.zalithlauncher.game.multirt.Runtime
 import com.movtery.zalithlauncher.game.multirt.RuntimesManager
+import com.movtery.zalithlauncher.game.music.InGameMusicPlayer
 import com.movtery.zalithlauncher.game.path.GamePathManager
 import com.movtery.zalithlauncher.game.path.getGameHome
 import com.movtery.zalithlauncher.path.PathManager
@@ -52,7 +53,9 @@ open class JvmLauncher(
     onExit: (code: Int, isSignal: Boolean) -> Unit,
     openPath: (folder: File) -> Unit
 ) : Launcher(onExit, openPath) {
-    override fun exit() {}
+    override fun exit() {
+        InGameMusicPlayer.releaseActive()
+    }
 
     override fun progressFinalUserArgs(args: MutableList<String>, ramAllocation: Int) {
         if (jvmLaunchInfo.useUserJvm) {

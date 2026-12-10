@@ -40,6 +40,7 @@ import com.movtery.zalithlauncher.game.account.AccountType
 import com.movtery.zalithlauncher.game.account.offline.OfflineYggdrasilServer
 import com.movtery.zalithlauncher.game.addons.modloader.ModLoader
 import com.movtery.zalithlauncher.game.multirt.Runtime
+import com.movtery.zalithlauncher.game.music.InGameMusicPlayer
 import com.movtery.zalithlauncher.game.multirt.RuntimesManager
 import com.movtery.zalithlauncher.game.plugin.Plugin
 import com.movtery.zalithlauncher.game.plugin.driver.DriverPluginManager
@@ -122,6 +123,7 @@ class GameLauncher(
 
     override fun exit() {
         offlineServer.stop()
+        InGameMusicPlayer.releaseActive()
     }
 
     override suspend fun launch(screenSize: IntSize): Int {

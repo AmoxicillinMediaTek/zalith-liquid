@@ -18,17 +18,24 @@
 
 package com.movtery.zalithlauncher.game.launch
 
+import android.app.ActivityManager
 import android.app.Notification
 import android.app.Service
+import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.game.music.InGameMusicPlayer
 import com.movtery.zalithlauncher.notification.NOTIFICATION_ID_GAME_SERVICE
 import com.movtery.zalithlauncher.notification.NotificationChannelData
 import com.movtery.zalithlauncher.utils.logging.Logger
+import kotlin.system.exitProcess
 
 private const val TAG = "GameService"
 
@@ -44,6 +51,27 @@ class GameService : Service() {
         //确保服务处于前台
         startForegroundNotification()
         return START_NOT_STICKY
+    }
+
+    /**
+     * 任务被划掉时，前台服务默认会继续保活整个游戏进程，导致 JVM/OpenAL 线程残留。
+     * 这里先释放音乐播放器，确认没有其他任务仍承载游戏 Activity 后结束进程。
+     */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        super.onTaskRemoved(rootIntent)
+        Log.i("GameProcess", "Game task removed from recents")
+        InGameMusicPlayer.releaseActive()
+
+        Handler(Looper.getMainLooper()).postDelayed({
+            val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+            if (am != null && GameProcessCleaner.hasGameTask(am)) {
+                Log.i("GameProcess", "Another task still hosts the game activity, keeping the process alive")
+            } else {
+                Log.i("GameProcess", "No game task remains, killing the game process")
+                android.os.Process.killProcess(android.os.Process.myPid())
+                exitProcess(0)
+            }
+        }, 300L)
     }
 
     private fun startForegroundNotification() {

@@ -167,6 +167,8 @@
         <service
             android:name=".game.launch.GameService"
             android:enabled="true"
+            android:exported="false"
+            android:stopWithTask="false"
             android:foregroundServiceType="specialUse"
             android:process=":game">
             <property

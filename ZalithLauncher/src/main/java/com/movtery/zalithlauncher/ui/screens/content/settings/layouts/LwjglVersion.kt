@@ -159,8 +159,7 @@ fun LwjglVersionSettingsCard(
                         selected = selectedId == LwjglVersions.ID_AUTOMATIC,
                         title = stringResource(R.string.settings_launcher_lwjgl_automatic),
                         subtitle = null,
-                        onSelect = { LauncherSettings.launcherLwjglVersion.save(LwjglVersions.ID_AUTOMATIC) },
-                        trailing = null
+                        onSelect = { LauncherSettings.launcherLwjglVersion.save(LwjglVersions.ID_AUTOMATIC) }
                     )
                     versions.forEach { version ->
                         LwjglRadioRow(
@@ -171,13 +170,15 @@ fun LwjglVersionSettingsCard(
                                 else R.string.settings_launcher_lwjgl_imported
                             ),
                             onSelect = { LauncherSettings.launcherLwjglVersion.save(version.id) },
-                            trailing = if (version.isBundled) null else {
-                                IconButton(onClick = { pendingDelete = version }) {
-                                    Icon(
-                                        modifier = Modifier.size(20.dp),
-                                        painter = painterResource(R.drawable.ic_delete_outlined),
-                                        contentDescription = stringResource(R.string.generic_delete)
-                                    )
+                            trailing = {
+                                if (!version.isBundled) {
+                                    IconButton(onClick = { pendingDelete = version }) {
+                                        Icon(
+                                            modifier = Modifier.size(20.dp),
+                                            painter = painterResource(R.drawable.ic_delete_outlined),
+                                            contentDescription = stringResource(R.string.generic_delete)
+                                        )
+                                    }
                                 }
                             }
                         )
@@ -255,7 +256,7 @@ private fun LwjglRadioRow(
     title: String,
     subtitle: String?,
     onSelect: () -> Unit,
-    trailing: (@Composable () -> Unit)?
+    trailing: @Composable () -> Unit = {}
 ) {
     Row(
         modifier = Modifier
@@ -282,6 +283,6 @@ private fun LwjglRadioRow(
                 )
             }
         }
-        trailing?.invoke()
+        trailing()
     }
 }

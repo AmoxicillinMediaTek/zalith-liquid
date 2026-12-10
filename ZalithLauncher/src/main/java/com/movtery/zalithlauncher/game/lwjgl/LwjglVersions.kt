@@ -243,7 +243,7 @@ object LwjglVersions {
         }
 
     private fun validate(jarDir: File, nativesDir: File?): String? {
-        val jars = jarDir.listFiles { f -> f.isFile && f.name.endsWith(".jar") } ?: emptyList()
+        val jars = jarDir.listFiles { f -> f.isFile && f.name.endsWith(".jar") }?.toList().orEmpty()
         if (jars.isEmpty()) return "No jars found in the selected build"
         val hasCore = jars.any { it.name == "lwjgl.jar" || it.name.contains("merged-modules") }
         if (!hasCore) return "Missing lwjgl.jar (or merged modules jar)"

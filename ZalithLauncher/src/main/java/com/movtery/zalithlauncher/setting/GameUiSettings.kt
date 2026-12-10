@@ -65,11 +65,6 @@ object GameUiSettings : SettingsRegistry() {
     val musicRepeatMode = intSetting("musicRepeatMode", 0, 0..2)
 
     /**
-     * 游戏内音乐播放器随机播放
-     */
-    val musicShuffle = boolSetting("musicShuffle", false)
-
-    /**
      * 快捷栏判定箱计算规则
      */
     val hotbarRule = enumSetting("hotbarRule", HotbarRule.Auto)

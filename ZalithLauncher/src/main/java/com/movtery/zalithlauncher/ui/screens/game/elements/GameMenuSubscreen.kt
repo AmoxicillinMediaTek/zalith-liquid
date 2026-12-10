@@ -113,7 +113,6 @@ fun GameMenuSubscreen(
     closeScreen: () -> Unit,
     onForceClose: () -> Unit,
     onSwitchLog: () -> Unit,
-    onOpenNoteWeaver: () -> Unit,
     onOpenMusicPlayer: () -> Unit,
     enableTerracotta: Boolean,
     onOpenTerracottaMenu: () -> Unit,
@@ -200,7 +199,6 @@ fun GameMenuSubscreen(
                 modifier = Modifier.weight(1f),
                 onForceClose = onForceClose,
                 onSwitchLog = onSwitchLog,
-                onOpenNoteWeaver = onOpenNoteWeaver,
                 onOpenMusicPlayer = onOpenMusicPlayer,
                 enableTerracotta = enableTerracotta,
                 onOpenTerracottaMenu = onOpenTerracottaMenu,
@@ -215,7 +213,6 @@ fun GameMenuSubscreen(
 private fun GameActionContent(
     onForceClose: () -> Unit,
     onSwitchLog: () -> Unit,
-    onOpenNoteWeaver: () -> Unit,
     onOpenMusicPlayer: () -> Unit,
     enableTerracotta: Boolean,
     onOpenTerracottaMenu: () -> Unit,
@@ -270,17 +267,6 @@ private fun GameActionContent(
                     contentColor = contentColor,
                 )
             }
-        }
-
-        //NoteWeaver 播放器
-        item {
-            MenuTextButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = "NoteWeaver",
-                onClick = onOpenNoteWeaver,
-                color = color,
-                contentColor = contentColor,
-            )
         }
 
         //内置音乐播放器

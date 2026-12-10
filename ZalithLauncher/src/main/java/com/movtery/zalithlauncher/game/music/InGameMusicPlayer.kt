@@ -30,6 +30,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withContext
 import java.io.File
 
 private const val TAG = "InGameMusicPlayer"
@@ -81,9 +82,6 @@ class InGameMusicPlayer(private val context: Context) {
     )
     val repeatMode: StateFlow<MusicRepeatMode> = _repeatMode.asStateFlow()
 
-    private val _shuffle = MutableStateFlow(GameUiSettings.musicShuffle.flow.value)
-    val shuffle: StateFlow<Boolean> = _shuffle.asStateFlow()
-
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error.asStateFlow()
 
@@ -111,6 +109,17 @@ class InGameMusicPlayer(private val context: Context) {
 
     fun refreshLibrary() {
         _library.value = MusicLibrary.load(context)
+    }
+
+    /**
+     * 重新校验曲库：丢弃文件已不存在的条目，并把目录里尚未登记的音频补进来。
+     * 仅在用户点击刷新时调用，磁盘操作放到 IO 线程。
+     */
+    suspend fun revalidateLibrary() {
+        val refreshed = withContext(Dispatchers.IO) {
+            MusicLibrary.refresh(context)
+        }
+        _library.value = refreshed
     }
 
     fun consumeError() {
@@ -161,12 +170,6 @@ class InGameMusicPlayer(private val context: Context) {
         val list = _library.value
         if (list.isEmpty()) return
         val index = list.indexOfFirst { it.id == _current.value?.id }
-        if (_shuffle.value && list.size > 1) {
-            var random = index
-            while (random == index) random = kotlin.random.Random.nextInt(list.size)
-            play(list[random])
-            return
-        }
         val target = if (forward) {
             when {
                 index < 0 -> 0
@@ -200,11 +203,16 @@ class InGameMusicPlayer(private val context: Context) {
         }
     }
 
+    /** 拖动中只调整实时音量，持久化交给 [saveVolume]。 */
     fun setVolume(value: Int) {
         val v = value.coerceIn(0, 100)
         _volume.value = v
         runCatching { player?.setVolume(v / 100f, v / 100f) }
-        GameUiSettings.musicVolume.save(v)
+    }
+
+    /** 在拖动结束或关闭面板时持久化音量，避免拖动过程中频繁写设置。 */
+    fun saveVolume() {
+        GameUiSettings.musicVolume.save(_volume.value.coerceIn(0, 100))
     }
 
     fun setRepeatMode(mode: MusicRepeatMode) {
@@ -213,11 +221,6 @@ class InGameMusicPlayer(private val context: Context) {
     }
 
     fun cycleRepeatMode() = setRepeatMode(_repeatMode.value.next())
-
-    fun setShuffle(enabled: Boolean) {
-        _shuffle.value = enabled
-        GameUiSettings.musicShuffle.save(enabled)
-    }
 
     fun deleteTrack(track: MusicTrack) {
         if (_current.value?.id == track.id) {

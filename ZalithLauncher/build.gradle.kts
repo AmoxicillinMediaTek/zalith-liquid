@@ -457,10 +457,6 @@ dependencies {
     implementation(project(":InputMap"))
     implementation(project(":Guide"))
     implementation(project(":PetLib"))
-    //NoteWeaver
-    implementation(libs.noteweaver.core)
-    implementation(libs.noteweaver.android)
-    implementation(libs.noteweaver.provider.minecraft)
     //Utils
     implementation(libs.bytehook)
     implementation(libs.gson)

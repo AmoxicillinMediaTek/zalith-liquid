@@ -773,10 +773,6 @@ fun GameScreen(
             closeScreen = { viewModel.gameMenuState = MenuState.HIDE },
             onForceClose = { viewModel.forceCloseState = ForceCloseOperation.Show },
             onSwitchLog = { onLogStateChange(logState.next()) },
-            onOpenNoteWeaver = {
-                viewModel.gameMenuState = MenuState.HIDE
-                eventViewModel.sendEvent(EventViewModel.Event.Game.OpenNoteWeaver)
-            },
             onOpenMusicPlayer = {
                 viewModel.gameMenuState = MenuState.HIDE
                 eventViewModel.sendEvent(EventViewModel.Event.Game.OpenMusicPlayer)

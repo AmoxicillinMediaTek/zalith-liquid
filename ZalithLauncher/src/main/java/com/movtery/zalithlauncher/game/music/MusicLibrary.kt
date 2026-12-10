@@ -100,6 +100,56 @@ object MusicLibrary {
     }
 
     /**
+     * 重新校验曲库：丢掉文件已不存在的条目，并把目录中尚未登记的音源文件补进来。
+     * 仅在用户主动刷新时调用。
+     */
+    fun refresh(context: Context): List<MusicTrack> {
+        val tracks = load(context).toMutableList()
+        val known = tracks.map { it.fileName }.toMutableSet()
+
+        val files = musicDir(context)
+            .listFiles()
+            ?.filter { it.isFile && it.extension.lowercase() in ALLOWED_EXTENSIONS }
+            .orEmpty()
+
+        for (file in files) {
+            if (!known.add(file.name)) continue
+            val metadata = readMetadata(file, file.name)
+            tracks.add(
+                MusicTrack(
+                    id = UUID.randomUUID().toString(),
+                    title = metadata.title,
+                    artist = metadata.artist,
+                    durationMs = metadata.durationMs,
+                    fileName = file.name,
+                    size = file.length()
+                )
+            )
+        }
+
+        save(context, tracks)
+        return tracks
+    }
+
+    /**
+     * 读取歌曲内嵌的专辑封面（原图字节）。
+     */
+    fun readEmbeddedPicture(context: Context, track: MusicTrack): ByteArray? {
+        val file = trackFile(context, track)
+        if (!file.isFile) return null
+        val retriever = MediaMetadataRetriever()
+        return try {
+            retriever.setDataSource(file.absolutePath)
+            retriever.embeddedPicture
+        } catch (e: Exception) {
+            Logger.warning(TAG, "Failed to read embedded picture from '${track.fileName}'", e)
+            null
+        } finally {
+            runCatching { retriever.release() }
+        }
+    }
+
+    /**
      * 导入选中的文件。跳过重复项（同名同大小），忽略不支持的格式。
      */
     suspend fun importTracks(context: Context, uris: List<Uri>): MusicImportResult = withContext(Dispatchers.IO) {

@@ -62,6 +62,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -120,7 +121,6 @@ import com.movtery.zalithlauncher.game.plugin.PluginLoader
 import com.movtery.zalithlauncher.game.renderer.Renderers
 import com.movtery.zalithlauncher.game.sdl.SdlBridge
 import com.movtery.zalithlauncher.game.version.installed.Version
-import com.movtery.zalithlauncher.note_weaver.ui.NoteWeaverPanel
 import com.movtery.zalithlauncher.ui.screens.game.elements.MusicPlayerPanel
 import com.movtery.zalithlauncher.setting.ControlSettings
 import com.movtery.zalithlauncher.setting.GameUiSettings
@@ -129,6 +129,8 @@ import com.movtery.zalithlauncher.setting.RendererSettings
 import com.movtery.zalithlauncher.setting.enums.ResolutionRule
 import com.movtery.zalithlauncher.terracotta.TerracottaVPNService
 import com.movtery.zalithlauncher.ui.base.BaseAppCompatActivity
+import com.movtery.zalithlauncher.ui.liquidglass.GlassTier
+import com.movtery.zalithlauncher.ui.liquidglass.LocalGlassTier
 import com.movtery.zalithlauncher.ui.base.ObserveFullScreenSetting
 import com.movtery.zalithlauncher.ui.components.rememberBoxSize
 import com.movtery.zalithlauncher.ui.control.input.HidableInputLayout
@@ -151,8 +153,6 @@ import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
 import com.movtery.zalithlauncher.viewmodel.GamepadViewModel
 import com.movtery.zalithlauncher.viewmodel.MusicPlayerViewModel
-import com.movtery.zalithlauncher.viewmodel.NoteWeaverOperation
-import com.movtery.zalithlauncher.viewmodel.NoteWeaverViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -455,8 +455,6 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
 
     private val vmViewModel: VMViewModel by viewModels()
 
-    private val noteWeaverViewModel: NoteWeaverViewModel by viewModels()
-
     private val musicPlayerViewModel: MusicPlayerViewModel by viewModels()
 
     /** View used to locate the layout hosting SDL's text input bridge. */
@@ -513,8 +511,6 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
             return
         }
 
-        noteWeaverViewModel.attach(this)
-
         //初始化物理鼠标连接检查器
         PhysicalMouseChecker.initChecker(this)
 
@@ -553,9 +549,6 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
                 when (event) {
                     is EventViewModel.Event.Game.RefreshSize -> {
                         vmViewModel.onConfigurationChanged()
-                    }
-                    is EventViewModel.Event.Game.OpenNoteWeaver -> {
-                        noteWeaverViewModel.openPlayer()
                     }
                     is EventViewModel.Event.Game.OpenMusicPlayer -> {
                         musicPlayerViewModel.open()
@@ -604,6 +597,8 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
 
         setContent {
             ZalithLauncherTheme {
+                // 游戏画面由 SurfaceView 承载，无法参与 backdrop 采样；覆盖层统一使用纯色控件
+                CompositionLocalProvider(LocalGlassTier provides GlassTier.NONE) {
                 ObserveFullScreenSetting(RendererSettings.gameFullScreen.state)
                 //游戏内菜单切换“请求最高刷新率”后自动重应用策略
                 LaunchedEffect(RendererSettings.requestMaxRefreshRate.state) {
@@ -649,9 +644,8 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
                     )
                 }
 
-                NoteWeaverPanel(viewModel = noteWeaverViewModel)
-
                 MusicPlayerPanel(viewModel = musicPlayerViewModel)
+                }
             }
         }
 
@@ -960,7 +954,7 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val layout = vmViewModel.currentLayout ?: return super.dispatchKeyEvent(event)
-        if (noteWeaverViewModel.operation != NoteWeaverOperation.None || musicPlayerViewModel.visible.value || !vmViewModel.keyHandle) {
+        if (musicPlayerViewModel.visible.value || !vmViewModel.keyHandle) {
             return super.dispatchKeyEvent(event)
         }
 

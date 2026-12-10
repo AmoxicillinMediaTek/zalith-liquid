@@ -61,8 +61,6 @@ class EventViewModel : ViewModel() {
             data class SwitchIme(val mode: TextInputMode?) : Game
             /** 刷新游戏画面分辨率 */
             data object RefreshSize : Game
-            /** 打开 NoteWeaver 播放器 */
-            data object OpenNoteWeaver : Game
             /** 打开内置音乐播放器 */
             data object OpenMusicPlayer : Game
             /** 用户按下系统返回键 */

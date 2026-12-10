@@ -41,6 +41,7 @@ class MusicPlayerViewModel(application: Application) : AndroidViewModel(applicat
     }
 
     fun close() {
+        player.saveVolume()
         _visible.value = false
     }
 

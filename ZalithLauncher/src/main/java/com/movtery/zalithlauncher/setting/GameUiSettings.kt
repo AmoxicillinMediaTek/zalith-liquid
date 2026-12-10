@@ -55,6 +55,21 @@ object GameUiSettings : SettingsRegistry() {
     val menuBallOpacity = intSetting("menuBallOpacity", 100, 20..100)
 
     /**
+     * 游戏内音乐播放器音量（0-100%）
+     */
+    val musicVolume = intSetting("musicVolume", 80, 0..100)
+
+    /**
+     * 游戏内音乐播放器循环模式（0=关闭 1=列表循环 2=单曲循环）
+     */
+    val musicRepeatMode = intSetting("musicRepeatMode", 0, 0..2)
+
+    /**
+     * 游戏内音乐播放器随机播放
+     */
+    val musicShuffle = boolSetting("musicShuffle", false)
+
+    /**
      * 快捷栏判定箱计算规则
      */
     val hotbarRule = enumSetting("hotbarRule", HotbarRule.Auto)

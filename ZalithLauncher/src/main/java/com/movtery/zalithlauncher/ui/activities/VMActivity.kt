@@ -118,6 +118,7 @@ import com.movtery.zalithlauncher.game.renderer.Renderers
 import com.movtery.zalithlauncher.game.sdl.SdlBridge
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.note_weaver.ui.NoteWeaverPanel
+import com.movtery.zalithlauncher.ui.screens.game.elements.MusicPlayerPanel
 import com.movtery.zalithlauncher.setting.ControlSettings
 import com.movtery.zalithlauncher.setting.GameUiSettings
 import com.movtery.zalithlauncher.setting.MiscSettings
@@ -146,6 +147,7 @@ import com.movtery.zalithlauncher.utils.rememberGameRenderSize
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
 import com.movtery.zalithlauncher.viewmodel.GamepadViewModel
+import com.movtery.zalithlauncher.viewmodel.MusicPlayerViewModel
 import com.movtery.zalithlauncher.viewmodel.NoteWeaverOperation
 import com.movtery.zalithlauncher.viewmodel.NoteWeaverViewModel
 import kotlinx.coroutines.Dispatchers
@@ -450,6 +452,8 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
 
     private val noteWeaverViewModel: NoteWeaverViewModel by viewModels()
 
+    private val musicPlayerViewModel: MusicPlayerViewModel by viewModels()
+
     /** View used to locate the layout hosting SDL's text input bridge. */
     private var gameTextureView: TextureView? = null
 
@@ -534,6 +538,9 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
                     }
                     is EventViewModel.Event.Game.OpenNoteWeaver -> {
                         noteWeaverViewModel.openPlayer()
+                    }
+                    is EventViewModel.Event.Game.OpenMusicPlayer -> {
+                        musicPlayerViewModel.open()
                     }
                     is EventViewModel.Event.Game.SwitchIme -> {
                         vmViewModel.textInputMode = event.mode ?: vmViewModel.textInputMode.switch()
@@ -625,6 +632,8 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
                 }
 
                 NoteWeaverPanel(viewModel = noteWeaverViewModel)
+
+                MusicPlayerPanel(viewModel = musicPlayerViewModel)
             }
         }
 
@@ -734,6 +743,7 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
 
     override fun onResume() {
         super.onResume()
+        musicPlayerViewModel.onForeground()
         nativeWindowFocused = 1
         nativeWindowHovered = 1
         vmViewModel.currentLayout?.session?.handler?.onResume()
@@ -761,6 +771,7 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
 
     override fun onStop() {
         super.onStop()
+        musicPlayerViewModel.onBackground()
         nativeWindowHovered = 0
         applyNativeWindowState()
     }
@@ -928,7 +939,7 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val layout = vmViewModel.currentLayout ?: return super.dispatchKeyEvent(event)
-        if (noteWeaverViewModel.operation != NoteWeaverOperation.None || !vmViewModel.keyHandle) {
+        if (noteWeaverViewModel.operation != NoteWeaverOperation.None || musicPlayerViewModel.visible.value || !vmViewModel.keyHandle) {
             return super.dispatchKeyEvent(event)
         }
 

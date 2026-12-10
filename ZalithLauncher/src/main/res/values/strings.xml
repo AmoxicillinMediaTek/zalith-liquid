@@ -808,6 +808,38 @@
     <string name="game_loading_renderer">Renderer: %s</string>
     <!-- Title of the in-game menu overlay -->
     <string name="game_menu_title">Game Menu</string>
+    <!-- Title of the in-game music player overlay and its menu row -->
+    <string name="music_player_title">Music Player</string>
+    <!-- Shown when the in-game music player has no song selected -->
+    <string name="music_player_no_song">No song selected</string>
+    <!-- Button in the in-game music player to import songs -->
+    <string name="music_player_import">Import song</string>
+    <!-- Shown while songs are being imported -->
+    <string name="music_player_importing">Importing…</string>
+    <!-- Empty state of the in-game music library -->
+    <string name="music_player_empty">No songs yet. Tap Import song.</string>
+    <!-- Volume label in the in-game music player -->
+    <string name="music_player_volume">Volume</string>
+    <!-- Content description: previous track -->
+    <string name="music_player_previous">Previous</string>
+    <!-- Content description: next track -->
+    <string name="music_player_next">Next</string>
+    <!-- Content description: play -->
+    <string name="music_player_play">Play</string>
+    <!-- Content description: pause -->
+    <string name="music_player_pause">Pause</string>
+    <!-- Content description: repeat mode toggle -->
+    <string name="music_player_repeat">Repeat</string>
+    <!-- Content description: shuffle toggle -->
+    <string name="music_player_shuffle">Shuffle</string>
+    <!-- Title of the delete-song confirmation -->
+    <string name="music_player_delete_title">Delete song</string>
+    <!-- Body of the delete-song confirmation; %1$s is the song title -->
+    <string name="music_player_delete_message">Delete "%1$s"? The file will be removed.</string>
+    <!-- Result toast after importing songs; %1$d imported, %2$d skipped, %3$d failed -->
+    <string name="music_player_import_result">Imported %1$d, skipped %2$d, failed %3$d</string>
+    <!-- Toast shown when no song could be imported -->
+    <string name="music_player_import_failed">Import failed</string>
     <!-- Warning message in the dialog confirming force close from the in-game menu -->
     <string name="game_menu_option_force_close_text">Forcing the currently running game to close may cause save data corruption or prevent settings from being saved. Avoid this action unless necessary.</string>
     <!-- Button in the in-game menu to toggle the game log output view -->

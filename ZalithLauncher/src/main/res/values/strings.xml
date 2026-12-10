@@ -2264,6 +2264,26 @@
     <string name="settings_launcher_full_screen_title">Fullscreen Mode</string>
     <!-- Description of the fullscreen setting in Launcher settings -->
     <string name="settings_launcher_full_screen_summary">Make the launcher pages fullscreen, ignoring safe areas like notches and punch-holes</string>
+    <!-- Title of the LWJGL version picker in Launcher settings -->
+    <string name="settings_launcher_lwjgl_title">LWJGL Version</string>
+    <!-- Description of the LWJGL version picker in Launcher settings -->
+    <string name="settings_launcher_lwjgl_summary">Choose which LWJGL build is used to launch the game</string>
+    <!-- Warning shown under the LWJGL version picker -->
+    <string name="settings_launcher_lwjgl_warning">The wrong build can crash the game. Minecraft 1.12.2 and older need a build with lwjglx. Changes apply on the next launch.</string>
+    <!-- Option: automatically use the bundled build matching the game version -->
+    <string name="settings_launcher_lwjgl_automatic">Automatic (bundled)</string>
+    <!-- Source label for a bundled LWJGL build -->
+    <string name="settings_launcher_lwjgl_bundled">Bundled</string>
+    <!-- Source label for an imported LWJGL build -->
+    <string name="settings_launcher_lwjgl_imported">Imported</string>
+    <!-- Button that opens a file picker to import a LWJGL build -->
+    <string name="settings_launcher_lwjgl_import">Import</string>
+    <!-- Shown while a LWJGL build is being imported -->
+    <string name="settings_launcher_lwjgl_importing">Importing…</string>
+    <!-- Title of the delete LWJGL build confirmation -->
+    <string name="settings_launcher_lwjgl_delete_title">Delete LWJGL build</string>
+    <!-- Body of the delete LWJGL build confirmation; %1$s is the build name -->
+    <string name="settings_launcher_lwjgl_delete_message">Delete "%1$s"? The build files will be removed.</string>
     <!-- Title of the animation speed slider in Launcher settings -->
     <string name="settings_launcher_animate_speed_title">Animation Speed</string>
     <!-- Description of the animation speed setting in Launcher settings -->

@@ -61,6 +61,12 @@ object LauncherSettings : SettingsRegistry() {
     val launcherLanguage = enumSetting("launcherLanguage", AppLanguage.FOLLOW_SYSTEM)
 
     /**
+     * 游戏启动使用的 LWJGL 构建。
+     * "automatic" = 按游戏版本自动选择内置构建；其余为内置版本目录名或 "imported:<目录>"。
+     */
+    val launcherLwjglVersion = stringSetting("launcherLwjglVersion", "automatic")
+
+    /**
      * 启动器部分屏幕全屏
      */
     val launcherFullScreen = boolSetting("launcherFullScreen", true)

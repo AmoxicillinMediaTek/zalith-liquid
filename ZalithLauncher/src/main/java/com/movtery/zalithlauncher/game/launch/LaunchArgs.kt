@@ -63,6 +63,7 @@ class LaunchArgs(
     private val clientJar: File,
     private val gameManifest: GameManifest,
     private val lwjglVersion: Int,
+    private val lwjglJarDir: File?,
     private val runtime: Runtime,
     private val readAssetsFile: (path: String) -> String,
     private val getCacioJavaArgs: (isJava8: Boolean) -> List<String>
@@ -166,19 +167,19 @@ class LaunchArgs(
      */
     private fun getLWJGL3ClassPath(): String {
         val versionDir = lwjglVersionDir(lwjglVersion)
-        val dir = File(PathManager.DIR_COMPONENTS, "lwjgl/$versionDir")
+        val dir = lwjglJarDir ?: File(PathManager.DIR_COMPONENTS, "lwjgl/$versionDir")
         val isLwjgl2 = lwjglVersion in 1..299
         return dir.listFiles { file -> file.name.endsWith(".jar") }
-            ?.sortedBy { file -> lwjglJarOrder(file.name, versionDir, isLwjgl2) }
+            ?.sortedBy { file -> lwjglJarOrder(file.name, isLwjgl2) }
             ?.filter { file -> isLwjgl2 || file.name != "lwjgl-lwjglx.jar" }
             ?.joinToString(":") { it.absolutePath }
             ?: ""
     }
 
-    private fun lwjglJarOrder(name: String, versionDir: String, isLwjgl2: Boolean): Int = when (name) {
-        "lwjgl.jar" -> 0
-        "lwjgl-$versionDir-merged-modules.jar" -> 1
-        "lwjgl-lwjglx.jar" -> 3 // 桥接层放最后，仅 LWJGL2 使用
+    private fun lwjglJarOrder(name: String, isLwjgl2: Boolean): Int = when {
+        name == "lwjgl.jar" -> 0
+        name.contains("merged-modules") -> 1
+        name == "lwjgl-lwjglx.jar" -> 3 // 桥接层放最后，仅 LWJGL2 使用
         else -> 2
     }
 

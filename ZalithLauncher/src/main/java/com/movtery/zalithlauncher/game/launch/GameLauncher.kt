@@ -290,6 +290,7 @@ class GameLauncher(
             clientJar = clientJar,
             gameManifest = gameManifest,
             lwjglVersion = lwjglVersion,
+            lwjglJarDir = lwjglJarDir,
             runtime = runtime,
             readAssetsFile = { path -> activity.readAssetFile(path) },
             getCacioJavaArgs = { isJava8 ->

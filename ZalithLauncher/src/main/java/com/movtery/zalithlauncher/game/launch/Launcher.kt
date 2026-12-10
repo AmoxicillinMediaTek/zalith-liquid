@@ -34,6 +34,7 @@ import com.movtery.zalithlauncher.components.InstallableItem
 import com.movtery.zalithlauncher.components.UnpackComponentsTask
 import com.movtery.zalithlauncher.context.GlobalContext
 import com.movtery.zalithlauncher.game.multirt.Runtime
+import com.movtery.zalithlauncher.game.lwjgl.LwjglVersions
 import com.movtery.zalithlauncher.game.multirt.RuntimesManager
 import com.movtery.zalithlauncher.game.path.getGameHome
 import com.movtery.zalithlauncher.game.plugin.ffmpeg.FFmpegPluginManager
@@ -42,6 +43,7 @@ import com.movtery.zalithlauncher.game.plugin.renderer.RendererPluginManager
 import com.movtery.zalithlauncher.path.LibPath
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.setting.GameSettings
+import com.movtery.zalithlauncher.setting.LauncherSettings
 import com.movtery.zalithlauncher.setting.RendererSettings
 import com.movtery.zalithlauncher.setting.unit.getOrMin
 import com.movtery.zalithlauncher.utils.device.Architecture
@@ -73,26 +75,44 @@ abstract class Launcher(
         private set
 
     /**
+     * 当前启动版本实际使用的 LWJGL 构建目录（classpath jar 来源）
+     */
+    protected lateinit var lwjglJarDir: File
+        private set
+
+    /**
      * 当前启动版本的 LWJGL natives 目录
      */
     protected lateinit var lwjglNativesDir: String
         private set
 
     /**
-     * 初始化 LWJGL 组件
+     * 初始化 LWJGL 组件。
+     *
+     * 用户可在设置中选择内置构建或导入的构建；缺失/无效时回退到内置默认，
+     * 并且绝不阻塞启动。
      */
     protected suspend fun initLwjglComponent(context: Context, version: Int) {
         check(!::lwjglNativesDir.isInitialized) { "LWJGL component has already been initialized" }
         lwjglVersion = version
-        lwjglNativesDir = File(
+        val detectedDir = lwjglVersionDir(version)
+        val selectedId = LauncherSettings.launcherLwjglVersion.state
+        val resolved = LwjglVersions.resolve(selectedId, detectedDir)
+
+        lwjglJarDir = resolved.jarDir
+        lwjglNativesDir = (resolved.nativesDir ?: File(
             PathManager.DIR_COMPONENTS,
-            "lwjgl/${lwjglVersionDir(version)}/natives/${Architecture.archAsStringAndroid(Architecture.getDeviceArchitecture())}"
-        ).absolutePath
-        verifyLwjglNatives(context)
+            "lwjgl/$detectedDir/natives/${Architecture.archAsStringAndroid(Architecture.getDeviceArchitecture())}"
+        )).absolutePath
+
+        if (resolved.isBundled) {
+            verifyLwjglNatives(context, lwjglJarDir.name)
+        } else {
+            LoggerBridge.appendInfo("LWJGL: using imported build '${resolved.displayName}' (${lwjglJarDir.absolutePath})")
+        }
     }
 
-    private suspend fun verifyLwjglNatives(context: Context) {
-        val versionDir = lwjglVersionDir(lwjglVersion)
+    private suspend fun verifyLwjglNatives(context: Context, versionDir: String) {
         val component = Components.entries.firstOrNull {
             it.component == "lwjgl/$versionDir"
         } ?: error("Unrecognized LWJGL component: lwjgl/$versionDir")

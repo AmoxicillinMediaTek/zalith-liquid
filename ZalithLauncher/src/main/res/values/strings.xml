@@ -2777,307 +2777,156 @@
     <string name="festivals_christmas">Merry Christmas!</string>
 
     <!-- Name of the standalone file manager, shown as its title in the recent apps overview -->
-    <string name="fm_activity_name">File Manager</string>
     <!-- Status shown on a full screen while the file manager is initializing -->
-    <string name="fm_initializing">Initializing…</string>
     <!-- Shown when the file manager fails to initialize; %s is the error message -->
-    <string name="fm_init_failed">Failed to initialize: %s</string>
     <!-- Placeholder shown in the file list when the current directory is empty -->
-    <string name="fm_empty_dir">Empty directory</string>
     <!-- Placeholder shown in the trash screen when there are no deleted items -->
-    <string name="fm_trash_empty">Trash is empty</string>
     <!-- Title of the dialog confirming restoration of trash items -->
-    <string name="fm_trash_restore_all_title">Restore All Items</string>
     <!-- Dialog message when restoring all trash items; %d is the number of items -->
-    <string name="fm_trash_restore_all_text">Restore all %d item(s) to their original locations?</string>
     <!-- Dialog message when emptying the whole trash; %d is the number of items -->
-    <string name="fm_trash_confirm_purge">Permanently delete all %d item(s)? This cannot be undone.</string>
     <!-- Label in the trash item details dialog for the original file location -->
-    <string name="fm_property_source_path">Source Path</string>
     <!-- Label in the trash item details dialog for the deletion time -->
-    <string name="fm_property_deleted_at">Deleted</string>
     <!-- Title of the dialog confirming restoration of one trash item -->
-    <string name="fm_trash_restore_confirm_title">Restore Item</string>
     <!-- Dialog message when restoring one trash item; %s is the item name -->
-    <string name="fm_trash_restore_confirm_text">Restore "%s" to its original location?</string>
     <!-- Dialog message when restoring the selected trash items; %d is the number of items -->
-    <string name="fm_trash_restore_selected_text">Restore all %d selected item(s) to their original locations?</string>
     <!-- Dialog message when permanently deleting the selected trash items; %d is the count -->
-    <string name="fm_trash_purge_selected_text">Permanently delete all %d selected item(s)? This cannot be undone.</string>
     <!-- Title of the dialog confirming permanent deletion from the trash -->
-    <string name="fm_trash_purge_confirm_title">Delete Permanently</string>
     <!-- Dialog message when permanently deleting one trash item; %s is the item name -->
-    <string name="fm_trash_purge_confirm_text">Permanently delete "%s"? This cannot be undone.</string>
     <!-- Counter under the current path in the file manager top bar; %d is the folder count -->
-    <string name="fm_count_folders">Folders: %d</string>
     <!-- Counter under the current path in the file manager top bar; %d is the file count -->
-    <string name="fm_count_files">Files: %d</string>
     <!-- Counter under the current path while selecting files; %d is the selected count -->
-    <string name="fm_count_selected">Selected: %d</string>
     <!-- Menu item in the file manager for importing a file into the current directory -->
-    <string name="fm_import_file">Import File</string>
     <!-- Menu item in the file manager for importing a directory into the current one -->
-    <string name="fm_import_dir">Import Directory</string>
     <!-- Message shown when an import finishes with nothing selected to import -->
-    <string name="fm_import_empty">Nothing to import</string>
     <!-- Menu item in the file manager to open the current directory in another file manager app -->
-    <string name="fm_browse_external">Browse in Other File Managers</string>
     <!-- Option in the sort menu of the file list; also used in the trash sort menu -->
-    <string name="fm_sort_name">Name</string>
     <!-- Option in the sort menu of the file list to sort by file size -->
-    <string name="fm_sort_size">Size</string>
     <!-- Option in the sort menu of the file list to sort by modification time -->
-    <string name="fm_sort_modified">Modified</string>
     <!-- Option in the trash sort menu to sort by deletion time -->
-    <string name="fm_trash_sort_deleted">Deleted Time</string>
     <!-- Checkbox in the sort menu of the file list and trash for ascending order -->
-    <string name="fm_sort_ascending">Ascending</string>
     <!-- Checkbox in the sort menu of the file list and trash to list folders first -->
-    <string name="fm_sort_folder_first">Folders First</string>
     <!-- Checkbox in the file manager menu to show hidden files -->
-    <string name="fm_show_hidden">Show Hidden</string>
     <!-- Menu item in the file manager opening the trash screen -->
-    <string name="fm_trash">Trash</string>
     <!-- Menu item in the file manager and trash screen to exit the file manager -->
-    <string name="fm_exit">Exit</string>
     <!-- Title of the dialog for jumping to a directory by path -->
-    <string name="fm_jump_to">Jump To</string>
     <!-- Hint in the jump dialog describing the input field for the target directory path -->
-    <string name="fm_jump_hint">Target directory path</string>
     <!-- Error shown when the entered path is outside the managed scope or does not exist -->
-    <string name="fm_jump_invalid">Out of scope or target does not exist</string>
     <!-- Title of the dialog when opening a file whose format is not recognized -->
-    <string name="fm_edit_unknown_title">Unrecognized format</string>
     <!-- Message asking whether to open a possibly non-text file in the text editor anyway -->
-    <string name="fm_edit_unknown_message">This file may not be a text file and may not display correctly. Open it anyway?</string>
     <!-- Message of the dialog shown when leaving the text editor with unsaved changes -->
-    <string name="fm_editor_save_changes_message">The file has been modified. Do you want to save the changes?</string>
     <!-- Button in the unsaved-changes dialog to save the file and leave the editor -->
-    <string name="fm_editor_save_and_exit">Save and exit</string>
     <!-- Button in the unsaved-changes dialog to leave without saving -->
-    <string name="fm_editor_discard">Discard changes</string>
     <!-- Badge under the file name in the text editor top bar when the file is read-only -->
-    <string name="fm_editor_read_only">Read-only</string>
     <!-- Error shown when a file exceeds the size limit for editing as text -->
-    <string name="fm_editor_file_too_large">File is too large to edit as text</string>
     <!-- Error shown when a file is too large for the available device memory -->
-    <string name="fm_editor_out_of_memory">File is too large for the device memory</string>
     <!-- Error shown when a file fails to open in the text editor -->
-    <string name="fm_editor_open_failed">Failed to open file</string>
     <!-- Message shown when saving the file in the text editor fails -->
-    <string name="fm_editor_save_failed">Failed to save file</string>
     <!-- Menu item and dialog title in the text editor for jumping to a line number -->
-    <string name="fm_editor_goto_line">Go to line</string>
     <!-- Toggle in the text editor search bar to match letter case -->
-    <string name="fm_editor_search_match_case">Match case</string>
     <!-- Toggle in the text editor search bar to match whole words only -->
-    <string name="fm_editor_search_whole_word">Match whole word</string>
     <!-- Toggle in the text editor search bar to search with a regular expression -->
-    <string name="fm_editor_search_regex">Use regular expression</string>
     <!-- Hint in the go to line dialog; %d is the last valid line number -->
-    <string name="fm_editor_goto_hint">Line number (1 - %d)</string>
     <!-- Error in the go to line dialog when the number is out of range -->
-    <string name="fm_editor_goto_invalid">Line number out of range</string>
     <!-- Button in the text editor search bar to replace the current match -->
-    <string name="fm_editor_replace">Replace</string>
     <!-- Button in the text editor search bar to replace all matches -->
-    <string name="fm_editor_replace_all">Replace all</string>
     <!-- Item in the floating menu of the text editor to undo the last change -->
-    <string name="fm_editor_undo">Undo</string>
     <!-- Item in the floating menu of the text editor to redo a change -->
-    <string name="fm_editor_redo">Redo</string>
     <!-- Toggle in the text editor menu for wrapping long lines -->
-    <string name="fm_editor_wordwrap">Word wrap</string>
     <!-- Toggle in the text editor menu to switch read-only mode on or off -->
-    <string name="fm_editor_read_only_mode">Read-only mode</string>
     <!-- Toggle in the text editor menu for code completion suggestions -->
-    <string name="fm_editor_completion">Code completion</string>
     <!-- Toggle in the text editor menu to show line numbers -->
-    <string name="fm_editor_line_number">Show line numbers</string>
     <!-- Toggle in the text editor menu to highlight the current line -->
-    <string name="fm_editor_highlight_line">Highlight current line</string>
     <!-- Toggle in the text editor menu to show invisible characters -->
-    <string name="fm_editor_non_printable">Invisible characters</string>
     <!-- Back button in the file manager navigation bar and toolbar back icons -->
-    <string name="fm_nav_back">Back</string>
     <!-- Button in the file manager navigation bar to go forward in the browsing history -->
-    <string name="fm_nav_forward">Forward</string>
     <!-- Button in the file manager navigation bar to open the parent folder of the current directory -->
-    <string name="fm_nav_parent">Parent</string>
     <!-- Option in the file manager create dialog to create a file; also shown as the type for files in properties -->
-    <string name="fm_new_file">File</string>
     <!-- Label of the name input in the file manager create and compress dialogs; also the Name row in properties -->
-    <string name="fm_new_name">Name</string>
     <!-- Button in the file manager multi-select bar to select all entries; also used in the trash screen -->
-    <string name="fm_select_all">Select All</string>
     <!-- Button in the file manager multi-select bar to clear the selection; also used in the trash screen -->
-    <string name="fm_clear_selection">Clear Selection</string>
     <!-- Button in the multi-select bar that opens the range selection help dialog; also its title -->
-    <string name="fm_range_select_help">Range Select</string>
     <!-- Body of the file manager help dialog explaining how swipe-based range selection works -->
-    <string name="fm_range_select_help_text">Swipe an item left or right to start range selection, then swipe another item to select all entries between the two.</string>
     <!-- Title of the batch actions bottom sheet in the file manager; %d is the number of selected items -->
-    <string name="fm_batch_actions">Batch Actions (%d)</string>
     <!-- Compress action in the file manager entry menu and batch sheet; also the title of the compress dialog -->
-    <string name="fm_archive">Compress</string>
     <!-- Checkbox in the file manager compress dialog that reveals advanced compression options -->
-    <string name="fm_compress_advanced">Advanced</string>
     <!-- Label of the archive format dropdown (ZIP, 7z, TAR) in the file manager compress dialog -->
-    <string name="fm_compress_format">Format</string>
     <!-- Label above the level slider in the advanced compress options; %d is the level from 1 to 9 -->
-    <string name="fm_compress_level">Compression Level: %d</string>
     <!-- Label of the compression method dropdown in the advanced compress options -->
-    <string name="fm_compress_method">Compression Method</string>
     <!-- Label of the password field for encrypting an archive; also reused in the extraction password dialog -->
-    <string name="fm_compress_password">Password</string>
     <!-- Label of the field where the archive password is entered again for confirmation -->
-    <string name="fm_compress_confirm_password">Confirm Password</string>
     <!-- Error shown under the password fields in the compress dialog when the two passwords differ -->
-    <string name="fm_compress_password_mismatch">Passwords do not match</string>
     <!-- Title of the dialog choosing where to save the newly created archive -->
-    <string name="fm_compress_output_choice_title">Save Location</string>
     <!-- Body text of the dialog choosing where to save the newly created archive -->
-    <string name="fm_compress_output_choice_text">Where would you like to generate the archive?</string>
     <!-- Button in the archive save location dialog to create the archive in the current directory -->
-    <string name="fm_compress_output_current_dir">Current Directory</string>
     <!-- Button in the archive save location dialog to pick a folder with the Android system picker -->
-    <string name="fm_compress_output_saf">Choose Directory (SAF)</string>
     <!-- Menu item to extract an archive in the file manager; also the title and confirm button of the extract dialog -->
-    <string name="fm_extract">Extract</string>
     <!-- Body of the extract dialog; %s is the name of the archive being extracted -->
-    <string name="fm_extract_body">Extract archive %s</string>
     <!-- Checkbox in the extract dialog for unpacking the archive into its own folder -->
-    <string name="fm_extract_independent_folder">Extract to independent folder</string>
     <!-- Title of the dialog asking for the password of an encrypted archive -->
-    <string name="fm_extract_password_title">Password Required</string>
     <!-- Fallback error shown in the archive password dialog when the password attempt fails -->
-    <string name="fm_extract_password_error">Incorrect password or the archive requires a password.</string>
     <!-- Error in the archive password dialog shown when the archive is encrypted and needs a password -->
-    <string name="fm_extract_password_required">This archive is encrypted. Please enter the password.</string>
     <!-- Error in the archive password dialog shown when the entered password is incorrect -->
-    <string name="fm_extract_password_wrong">Incorrect password. Please try again.</string>
     <!-- Menu item in the file manager to cut an entry for moving it; also a batch action -->
-    <string name="fm_cut">Cut</string>
     <!-- Menu item in the file manager to open the properties dialog; also its title -->
-    <string name="fm_property">Properties</string>
     <!-- Error shown when sharing a file from the file manager fails -->
-    <string name="fm_error_share_failed">Share failed</string>
     <!-- Body of the file manager delete confirmation dialog; %d is the number of selected items -->
-    <string name="fm_delete">Delete the selected %d item(s)?</string>
     <!-- Checkbox in the delete dialog for moving items to the trash instead of deleting them -->
-    <string name="fm_move_to_trash">Move to Trash</string>
     <!-- Warning shown in the delete dialog when the trash option is unchecked -->
-    <string name="fm_permanent_delete">Permanent Delete (cannot be undone)</string>
     <!-- Title of the dialog shown when a copied or moved entry already exists at the target -->
-    <string name="fm_conflict_title">Name Conflict</string>
     <!-- Body of the file conflict dialog; %s is the name of the conflicting entry -->
-    <string name="fm_conflict_text">"%s" already exists in the target.</string>
     <!-- Button in the file conflict dialog to replace the existing entry -->
-    <string name="fm_conflict_overwrite">Overwrite</string>
     <!-- Button in the file conflict dialog to keep both the new and the existing entry -->
-    <string name="fm_conflict_keep_both">Keep Both</string>
     <!-- Note in the file conflict dialog when several conflicts remain; %d is the total count -->
-    <string name="fm_conflict_count">%d conflicts</string>
     <!-- Title of the file manager dialog shown while a file operation is running -->
-    <string name="fm_progress_title">In Progress</string>
     <!-- Status line in the task progress dialog while files are being copied -->
-    <string name="fm_progress_kind_copy">Copying…</string>
     <!-- Status line in the task progress dialog while entries are being moved -->
-    <string name="fm_progress_kind_move">Moving…</string>
     <!-- Status line in the task progress dialog while entries are being deleted -->
-    <string name="fm_progress_kind_delete">Deleting…</string>
     <!-- Status line in the task progress dialog while an archive is being created -->
-    <string name="fm_progress_kind_compress">Compressing…</string>
     <!-- Status line in the task progress dialog while an archive is being extracted -->
-    <string name="fm_progress_kind_extract">Extracting…</string>
     <!-- Status line in the task progress dialog while files are being imported -->
-    <string name="fm_progress_kind_import">Importing…</string>
     <!-- Status line in the task progress dialog while trash items are being restored -->
-    <string name="fm_progress_kind_trash_restore">Restoring…</string>
     <!-- Status line in the task progress dialog while trash items are being deleted permanently -->
-    <string name="fm_progress_kind_trash_purge">Deleting permanently…</string>
     <!-- Status line in the task progress dialog while the whole trash is being emptied -->
-    <string name="fm_progress_kind_trash_clear">Emptying trash…</string>
     <!-- Error shown when opening a directory in the file manager fails -->
-    <string name="fm_error_browse_failed">Failed to browse directory</string>
     <!-- Error shown when a file manager search fails -->
-    <string name="fm_error_search_failed">Search failed</string>
     <!-- Label of the keyword input field in the file manager search dialog -->
-    <string name="fm_search_hint">Enter keyword to search</string>
     <!-- Checkbox in the file manager search dialog to match the keyword case sensitively -->
-    <string name="fm_search_case_sensitive">Case sensitive</string>
     <!-- Counter in the search results dialog; %d is the number of matching entries -->
-    <string name="fm_search_result_count">%d result(s)</string>
     <!-- Text shown in the search results dialog when nothing matches -->
-    <string name="fm_search_empty">No matching results</string>
     <!-- Progress text in the search dialog; %s is the folder currently being scanned -->
-    <string name="fm_search_current">Searching: %s</string>
     <!-- Error shown when the directory to jump to in the file manager is invalid -->
-    <string name="fm_error_invalid_target">Invalid target directory</string>
     <!-- Error shown when a navigation target is outside the file manager's allowed scope -->
-    <string name="fm_error_out_of_scope">Out of scope or target does not exist</string>
     <!-- Error shown when pasting the clipboard is not valid in the file manager -->
-    <string name="fm_error_paste_invalid">Paste operation is invalid</string>
     <!-- Error shown when creating an archive in the file manager fails -->
-    <string name="fm_error_compress_failed">Compression failed</string>
     <!-- Error shown when extracting an archive in the file manager fails -->
-    <string name="fm_error_extract_failed">Extraction failed</string>
     <!-- Error shown when the selected file is not a supported archive -->
-    <string name="fm_error_not_archive">The file is not a valid archive</string>
     <!-- Error shown when deleting entries in the file manager fails -->
-    <string name="fm_error_delete_failed">Delete failed</string>
     <!-- Error shown when the file manager is denied access to a file or folder -->
-    <string name="fm_error_access_denied">Permission denied</string>
     <!-- Error shown when a file no longer exists at its previous location -->
-    <string name="fm_error_file_not_found">The file does not exist or has been moved</string>
     <!-- Error shown when renaming an entry in the file manager fails -->
-    <string name="fm_error_rename_failed">Rename failed</string>
     <!-- Error shown when creating a file or folder in the file manager fails -->
-    <string name="fm_error_create_failed">Create failed</string>
     <!-- Error shown when loading the trash list in the file manager fails -->
-    <string name="fm_error_trash_load_failed">Failed to load trash</string>
     <!-- Error shown when restoring an item from the trash fails -->
-    <string name="fm_error_restore_failed">Restore failed</string>
     <!-- Error shown when permanently deleting a trash item fails -->
-    <string name="fm_error_purge_failed">Purge failed</string>
     <!-- Error shown when emptying the trash fails -->
-    <string name="fm_error_clear_failed">Clear failed</string>
     <!-- Error shown when a paste operation in the file manager fails -->
-    <string name="fm_error_paste_failed">Paste failed</string>
     <!-- Message shown when a new file manager action is rejected because another task is running -->
-    <string name="fm_task_busy">A task is in progress</string>
     <!-- Title of the trash screen in the file manager -->
-    <string name="fm_trash_title">Trash</string>
     <!-- Subtitle on the trash screen; %d is the number of items in the trash -->
-    <string name="fm_trash_items">Items: %d</string>
     <!-- Subtitle on the trash screen; %s is the total size of the trash contents -->
-    <string name="fm_trash_size">Size: %s</string>
     <!-- Action in the trash screen to put items back where they came from -->
-    <string name="fm_trash_restore">Restore</string>
     <!-- Action in the trash screen to permanently delete a trashed item -->
-    <string name="fm_trash_purge">Purge</string>
     <!-- Sub text of a trash item; %s is the date and time it was deleted -->
-    <string name="fm_trash_deleted_at">Deleted: %s</string>
     <!-- Action in the trash screen to empty the whole trash; also the title of its confirm dialog -->
-    <string name="fm_trash_clear">Clear Trash</string>
     <!-- Note appended in parentheses to trash entries that can no longer be restored -->
-    <string name="fm_trash_corrupted">Corrupted (cannot restore)</string>
     <!-- Row label in the properties dialog for the full path of the entry -->
-    <string name="fm_property_path">Path</string>
     <!-- Row label in the properties dialog for the entry type (file or folder) -->
-    <string name="fm_property_type">Type</string>
     <!-- Row label in the properties dialog for the entry size -->
-    <string name="fm_property_size">Size</string>
     <!-- Row label in the properties dialog for the last modified time -->
-    <string name="fm_property_modified">Modified</string>
     <!-- Row label in the properties dialog for the number of files inside a folder -->
-    <string name="fm_property_files">Files</string>
     <!-- Row label in the properties dialog for the number of subfolders inside a folder -->
-    <string name="fm_property_folders">Folders</string>
     <!-- Placeholder in the properties dialog while a folder's size and counts are still being computed -->
-    <string name="fm_calculating">Calculating…</string>
     <!-- Validation error shown when the chosen name already exists in the current directory -->
-    <string name="fm_name_conflict">Name conflicts with an existing entry</string>
     <!-- Welcome card shown centered on the screen at the very start of the main-screen guide; %s is the launcher name -->
     <string name="guide_main_welcome_title">Welcome to %s!</string>
     <!-- Second line of the centered welcome card that opens the main-screen guide -->

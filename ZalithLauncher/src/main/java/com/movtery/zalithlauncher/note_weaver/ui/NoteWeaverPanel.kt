@@ -371,21 +371,6 @@ private fun NoteWeaverLibrary(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            FilledTonalButton(
-                modifier = Modifier.weight(1f),
-                onClick = {
-                    viewModel.importNBS(context)
-                }
-            ) {
-                Icon(
-                    modifier = Modifier.size(18.dp),
-                    painter = painterResource(R.drawable.ic_folder_filled),
-                    contentDescription = null
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(text = stringResource(R.string.note_weaver_import_songs))
-            }
-
             IconButton(
                 onClick = viewModel::refreshLibrary,
                 enabled = !refreshing

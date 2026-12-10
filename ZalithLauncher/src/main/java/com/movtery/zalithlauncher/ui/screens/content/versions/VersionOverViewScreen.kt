@@ -162,35 +162,6 @@ fun VersionOverViewScreen(
                 )
             }
 
-            AnimatedItem { ctx ->
-                VersionQuickActions(
-                    modifier = Modifier.animated(ctx),
-                    accessFolder = { path ->
-                        val folder = if (path.isEmpty()) {
-                            version.getGameDir()
-                        } else {
-                            File(version.getGameDir(), path)
-                        }
-                        runCatching {
-                            folder.ensureDirectory()
-                        }.onFailure { e ->
-                            submitError(
-                                ErrorViewModel.ThrowableMessage(
-                                    title = androidText(R.string.error_create_dir, folder.absolutePath),
-                                    message = androidText(e.getMessageOrToString())
-                                )
-                            )
-                            return@VersionQuickActions
-                        }
-                        eventViewModel.sendEvent(
-                            EventViewModel.Event.OpenFileManager(
-                                rootPath = version.getGameHome(),
-                                currentPath = folder.absolutePath,
-                            )
-                        )
-                    }
-                )
-            }
         }
     }
 }
@@ -380,98 +351,6 @@ private fun VersionManagementLayout(
                 ) {
                     Text(
                         text = stringResource(R.string.versions_manage_delete_version)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun VersionQuickActions(
-    modifier: Modifier = Modifier,
-    accessFolder: (folderName: String) -> Unit = {}
-) {
-    VersionChunkBackground(
-        modifier = modifier,
-        paddingValues = PaddingValues(all = 8.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 4.dp)
-        ) {
-            Text(
-                modifier = Modifier
-                    .padding(horizontal = 8.dp)
-                    .padding(top = 4.dp, bottom = 8.dp),
-                text = stringResource(R.string.versions_settings_overview_quick_actions),
-                style = MaterialTheme.typography.labelLarge
-            )
-
-            FlowRow {
-                OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
-                    onClick = { accessFolder("") }
-                ) {
-                    Text(
-                        text = stringResource(R.string.versions_overview_version_folder)
-                    )
-                }
-                OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
-                    onClick = { accessFolder(VersionFolders.SAVES.folderName) }
-                ) {
-                    Text(
-                        text = stringResource(R.string.versions_overview_saves_folder)
-                    )
-                }
-                OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
-                    onClick = { accessFolder(VersionFolders.RESOURCE_PACK.folderName) }
-                ) {
-                    Text(
-                        text = stringResource(R.string.versions_overview_resource_pack_folder)
-                    )
-                }
-                OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
-                    onClick = { accessFolder(VersionFolders.SHADERS.folderName) }
-                ) {
-                    Text(
-                        text = stringResource(R.string.versions_overview_shaders_pack_folder)
-                    )
-                }
-                OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
-                    onClick = { accessFolder(VersionFolders.MOD.folderName) }
-                ) {
-                    Text(
-                        text = stringResource(R.string.versions_overview_mod_folder)
-                    )
-                }
-                OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
-                    onClick = { accessFolder("screenshots") }
-                ) {
-                    Text(
-                        text = stringResource(R.string.versions_overview_screenshot_folder)
-                    )
-                }
-                OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
-                    onClick = { accessFolder("logs") }
-                ) {
-                    Text(
-                        text = stringResource(R.string.versions_overview_logs_folder)
-                    )
-                }
-                OutlinedButton(
-                    modifier = Modifier.padding(end = 12.dp),
-                    onClick = { accessFolder("crash-reports") }
-                ) {
-                    Text(
-                        text = stringResource(R.string.versions_overview_crash_report_folder)
                     )
                 }
             }

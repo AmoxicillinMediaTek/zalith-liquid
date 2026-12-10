@@ -124,12 +124,6 @@ class EventViewModel : ViewModel() {
             val duration: Int = Toast.LENGTH_SHORT
         ) : Event
 
-        /** 打开文件管理器 */
-        data class OpenFileManager(
-            val rootPath: String,
-            val currentPath: String? = null,
-        ) : Event
-
         sealed interface Guide : Event {
             /** 启动一组引导 */
             data class StartGuide(val group: GuideKeys.Keys) : Guide

@@ -18,7 +18,6 @@
 
 package com.movtery.zalithlauncher.viewmodel
 
-import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -35,7 +34,6 @@ import com.movtery.noteweaver.platform.android.AndroidNbsPlayerFactory
 import com.movtery.noteweaver.platform.android.lifecycle.ActivityNbsPlayer
 import com.movtery.noteweaver.provider.minecraft.MinecraftSoundProvider
 import com.movtery.noteweaver.provider.minecraft.MinecraftSoundProviderConfig
-import com.movtery.zalithlauncher.filemanager.FileManagerLauncher
 import com.movtery.zalithlauncher.game.path.getGameHome
 import com.movtery.zalithlauncher.note_weaver.NoteWeaverConfig
 import com.movtery.zalithlauncher.path.PathManager
@@ -164,17 +162,6 @@ class NoteWeaverViewModel : ViewModel() {
             NoteWeaverOperation.Player
         }
         return true
-    }
-
-    /** 切换到文件管理器打开 nbs 曲库目录 */
-    fun importNBS(context: Context) {
-        libraryDirectory.apply { mkdirs() }
-        FileManagerLauncher.launch(
-            context = context,
-            rootPath = PathManager.DIR_FILES_EXTERNAL.absolutePath,
-            currentPath = libraryDirectory.absolutePath,
-            logsDir = PathManager.getLauncherLogsDir(context).absolutePath
-        )
     }
 
     /**

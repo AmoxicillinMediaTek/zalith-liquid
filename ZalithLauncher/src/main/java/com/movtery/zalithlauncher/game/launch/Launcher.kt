@@ -96,7 +96,7 @@ abstract class Launcher(
         check(!::lwjglNativesDir.isInitialized) { "LWJGL component has already been initialized" }
         lwjglVersion = version
         val detectedDir = lwjglVersionDir(version)
-        val selectedId = LauncherSettings.launcherLwjglVersion.state
+        val selectedId = LauncherSettings.launcherLwjglVersion.flow.value
         val resolved = LwjglVersions.resolve(selectedId, detectedDir)
 
         lwjglJarDir = resolved.jarDir

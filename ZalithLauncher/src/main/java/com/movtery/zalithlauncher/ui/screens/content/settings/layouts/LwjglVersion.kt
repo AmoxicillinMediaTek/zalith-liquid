@@ -238,7 +238,7 @@ fun LwjglVersionSettingsCard(
             text = stringResource(R.string.settings_launcher_lwjgl_delete_message, version.displayName),
             onConfirm = {
                 LwjglVersions.delete(version.id)
-                if (LauncherSettings.launcherLwjglVersion.state == version.id) {
+                if (LauncherSettings.launcherLwjglVersion.flow.value == version.id) {
                     LauncherSettings.launcherLwjglVersion.save(LwjglVersions.ID_AUTOMATIC)
                 }
                 refreshKey++

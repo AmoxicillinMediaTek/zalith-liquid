@@ -583,7 +583,6 @@
     <string name="guide_joystick_events_events_text2">إن كنت تريد فقط التحكم في اللعبة، فحرِّر مربوطات المفاتيح الفعلية في قسم “مفتاح”</string>
     <string name="resource_pack_manage">ريسورس باكات</string>
     <string name="resource_pack_manage_info">معلومات الريسورس باك</string>
-    <string name="fm_activity_name">مدير الملفات</string>
     <string name="versions_manage_delete_version">حذف الإصدار</string>
     <string name="versions_manage_delete_version_tip_hint1">عند حذف هذا الإصدار، سيتم مسح جميع الملفات داخل المجلد \"./versions/%s\" بالكامل، بما في ذلك عوالم اللعبة ، الريسورس باكات، والمودات التابعة له.</string>
     <string name="versions_manage_copy_version_all">نسخ جميع الملفات</string>
@@ -604,11 +603,4 @@
     <string name="download_addon_id_not_found">لم يتم العثور على المشروع!</string>
     <string name="download_addon_id_unsupported">هذا المشروع غير مدعوم !</string>
     <string name="about_acknowledgements_modrinth_text">%s ينقل الإعدادات المسبقة لرسوم نموذج اللاعب المتحركة من Modrinth</string>
-    <string name="fm_name_conflict">الاسم متعارض مع مدخل موجود بالفعل</string>
-    <string name="fm_calculating">يتم المعالجة…</string>
-    <string name="fm_property_folders">مجلدات</string>
-    <string name="fm_property_files">ملفات</string>
-    <string name="fm_property_modified">تم تعديله</string>
-    <string name="fm_property_size">الحجم</string>
-    <string name="fm_property_type">النوع</string>
 </resources>

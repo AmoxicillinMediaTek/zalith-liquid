@@ -78,7 +78,7 @@ data class ResolvedLwjgl(
 /**
  * LWJGL 构建发现、导入与解析。
  *
- * 内置构建直接来自 [Components] 中的 lwjgl/* 条目（首次运行时解包到
+ * 内置构建直接来自 [Components] 中的 lwjgl/… 条目（首次运行时解包到
  * [PathManager.DIR_COMPONENTS]/lwjgl/<版本>）；导入构建位于
  * [PathManager.DIR_COMPONENTS]/lwjgl3_versions/<目录>。
  * 本类不缓存结果，调用方按需读取（构建目录很小）。

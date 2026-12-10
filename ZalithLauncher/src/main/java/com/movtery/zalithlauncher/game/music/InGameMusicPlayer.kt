@@ -148,7 +148,7 @@ class InGameMusicPlayer(private val context: Context) {
         val index = list.indexOfFirst { it.id == _current.value?.id }
         if (_shuffle.value && list.size > 1) {
             var random = index
-            while (random == index) random = list.indices.random()
+            while (random == index) random = kotlin.random.Random.nextInt(list.size)
             play(list[random])
             return
         }

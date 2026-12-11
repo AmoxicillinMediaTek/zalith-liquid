@@ -39,6 +39,7 @@ import com.movtery.zalithlauncher.ui.code_editor.scheme.SchemeIDEALight
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.TitledNavKey
 import com.movtery.zalithlauncher.ui.screens.navigateTo
+import com.movtery.zalithlauncher.utils.file.readLogTail
 import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.viewmodel.ScreenBackStackViewModel
 import io.github.rosemoe.sora.lang.Language
@@ -47,7 +48,6 @@ import io.github.rosemoe.sora.widget.schemes.EditorColorScheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.RandomAccessFile
 
 /**
  * 导航到日志查看器
@@ -63,25 +63,7 @@ fun NavBackStack<TitledNavKey>.navigateToLogView(
 private const val MAX_LOG_VIEW_SIZE: Long = 8L * 1024 * 1024
 
 private fun readLog(file: File): String {
-    val size = file.length()
-    if (size <= MAX_LOG_VIEW_SIZE) return file.readText()
-    RandomAccessFile(file, "r").use { raf ->
-        raf.seek(size - MAX_LOG_VIEW_SIZE)
-        val bytes = ByteArray(MAX_LOG_VIEW_SIZE.toInt())
-        raf.readFully(bytes)
-        val text = String(bytes, Charsets.UTF_8)
-            // 截断位置可能留下不完整的字符，解码成替换字符后去掉
-            .trimStart('\uFFFD')
-
-        // 从首个换行处开始，避免截断处留下半个字符导致首行乱码
-        // 窗口内没有换行时（超长单行）则不截断，保留内容
-        val firstNewline = text.indexOf('\n')
-        return if (firstNewline >= 0 && firstNewline < text.length - 1) {
-            text.substring(firstNewline + 1)
-        } else {
-            text
-        }
-    }
+    return readLogTail(file, MAX_LOG_VIEW_SIZE).text
 }
 
 @Composable

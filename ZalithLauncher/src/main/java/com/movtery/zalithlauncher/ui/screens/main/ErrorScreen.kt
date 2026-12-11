@@ -73,6 +73,7 @@ fun ErrorScreen(
     shareLogs: Boolean = true,
     canUpload: Boolean = false,
     canRestart: Boolean = true,
+    onViewLogClick: () -> Unit = {},
     onShareLogsClick: () -> Unit = {},
     onUploadClick: () -> Unit = {},
     onRestartClick: () -> Unit = {},
@@ -90,6 +91,7 @@ fun ErrorScreen(
             shareLogs = shareLogs,
             canUpload = canUpload,
             canRestart = canRestart,
+            onViewLogClick = onViewLogClick,
             onShareLogsClick = onShareLogsClick,
             onUploadClick = onUploadClick,
             onRestartClick = onRestartClick,
@@ -105,6 +107,7 @@ fun ErrorScreen(
             shareLogs = shareLogs,
             canUpload = canUpload,
             canRestart = canRestart,
+            onViewLogClick = onViewLogClick,
             onShareLogsClick = onShareLogsClick,
             onUploadClick = onUploadClick,
             onRestartClick = onRestartClick,
@@ -126,6 +129,7 @@ private fun ErrorScreenLandscape(
     shareLogs: Boolean,
     canUpload: Boolean,
     canRestart: Boolean,
+    onViewLogClick: () -> Unit,
     onShareLogsClick: () -> Unit,
     onUploadClick: () -> Unit,
     onRestartClick: () -> Unit,
@@ -189,6 +193,7 @@ private fun ErrorScreenLandscape(
                 shareLogs = shareLogs,
                 canUpload = canUpload,
                 canRestart = canRestart,
+                onViewLogClick = onViewLogClick,
                 onShareLogsClick = onShareLogsClick,
                 onUploadClick = onUploadClick,
                 onRestartClick = onRestartClick,
@@ -207,6 +212,7 @@ private fun ErrorScreenPortrait(
     shareLogs: Boolean,
     canUpload: Boolean,
     canRestart: Boolean,
+    onViewLogClick: () -> Unit,
     onShareLogsClick: () -> Unit,
     onUploadClick: () -> Unit,
     onRestartClick: () -> Unit,
@@ -254,6 +260,15 @@ private fun ErrorScreenPortrait(
                             expanded = showMenu,
                             onDismissRequest = { showMenu = false }
                         ) {
+                            DropdownMenuItem(
+                                text = {
+                                    MarqueeText(text = stringResource(R.string.crash_view_log))
+                                },
+                                onClick = {
+                                    showMenu = false
+                                    onViewLogClick()
+                                }
+                            )
                             if (canUpload) {
                                 DropdownMenuItem(
                                     text = {
@@ -366,6 +381,7 @@ private fun ActionLayout(
     shareLogs: Boolean,
     canUpload: Boolean,
     canRestart: Boolean,
+    onViewLogClick: () -> Unit = {},
     onShareLogsClick: () -> Unit = {},
     onUploadClick: () -> Unit = {},
     onRestartClick: () -> Unit = {},
@@ -388,6 +404,12 @@ private fun ActionLayout(
         Column(
             verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.Bottom)
         ) {
+            ScalingActionButton(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onViewLogClick
+            ) {
+                MarqueeText(text = stringResource(R.string.crash_view_log))
+            }
             if (canUpload) {
                 ScalingActionButton(
                     modifier = Modifier.fillMaxWidth(),

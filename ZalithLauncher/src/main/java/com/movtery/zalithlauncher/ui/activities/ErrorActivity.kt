@@ -22,12 +22,17 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.os.Parcelable
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.jakewharton.processphoenix.ProcessPhoenix
 import com.movtery.zalithlauncher.R
@@ -35,6 +40,7 @@ import com.movtery.zalithlauncher.context.COPY_LABEL_LINK
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.ui.base.BaseAppCompatActivity
 import com.movtery.zalithlauncher.ui.screens.main.ErrorScreen
+import com.movtery.zalithlauncher.ui.screens.main.crashlogs.CrashLogScreen
 import com.movtery.zalithlauncher.ui.screens.main.crashlogs.ShareLinkOperation
 import com.movtery.zalithlauncher.ui.theme.ZalithLauncherTheme
 import com.movtery.zalithlauncher.ui.theme.backgroundColor
@@ -130,52 +136,66 @@ class ErrorActivity : BaseAppCompatActivity() {
 
         setContent {
             ZalithLauncherTheme {
-                ShareLinkOperation(
-                    operation = viewModel.operation,
-                    onChange = { viewModel.operation = it },
-                    onUploadChancel = { viewModel.cancel() },
-                    onUpload = {
-                        viewModel.upload(logFile) { link ->
-                            openLink(link)
-                            copyText(COPY_LABEL_LINK, link, this@ErrorActivity)
-                        }
-                    }
-                )
+                var showLog by rememberSaveable { mutableStateOf(false) }
 
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = backgroundColor(),
-                    contentColor = onBackgroundColor()
-                ) {
-                    ErrorScreen(
-                        crashType = errorMessage.crashType,
-                        shareLogs = logExists,
-                        canUpload = viewModel.canUpload,
-                        canRestart = canRestart,
-                        onShareLogsClick = {
-                            if (logExists) {
-                                shareFile(this@ErrorActivity, logFile)
+                BackHandler(enabled = showLog) {
+                    showLog = false
+                }
+
+                if (showLog) {
+                    CrashLogScreen(
+                        logFile = logFile,
+                        onBack = { showLog = false }
+                    )
+                } else {
+                    ShareLinkOperation(
+                        operation = viewModel.operation,
+                        onChange = { viewModel.operation = it },
+                        onUploadChancel = { viewModel.cancel() },
+                        onUpload = {
+                            viewModel.upload(logFile) { link ->
+                                openLink(link)
+                                copyText(COPY_LABEL_LINK, link, this@ErrorActivity)
                             }
-                        },
-                        onUploadClick = {
-                            viewModel.operation = ShareLinkOperation.Tip
-                        },
-                        onRestartClick = {
-                            ProcessPhoenix.triggerRebirth(this@ErrorActivity)
-                        },
-                        onExitClick = { finish() },
-                        onOrientationChanged = {
-                            this@ErrorActivity.requestedOrientation = it
-                        },
+                        }
+                    )
+
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = backgroundColor(),
+                        contentColor = onBackgroundColor()
                     ) {
-                        Text(
-                            text = errorMessage.message,
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                        Text(
-                            text = errorMessage.messageBody,
-                            style = MaterialTheme.typography.bodyMedium
-                        )
+                        ErrorScreen(
+                            crashType = errorMessage.crashType,
+                            shareLogs = logExists,
+                            canUpload = viewModel.canUpload,
+                            canRestart = canRestart,
+                            onViewLogClick = { showLog = true },
+                            onShareLogsClick = {
+                                if (logExists) {
+                                    shareFile(this@ErrorActivity, logFile)
+                                }
+                            },
+                            onUploadClick = {
+                                viewModel.operation = ShareLinkOperation.Tip
+                            },
+                            onRestartClick = {
+                                ProcessPhoenix.triggerRebirth(this@ErrorActivity)
+                            },
+                            onExitClick = { finish() },
+                            onOrientationChanged = {
+                                this@ErrorActivity.requestedOrientation = it
+                            },
+                        ) {
+                            Text(
+                                text = errorMessage.message,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            Text(
+                                text = errorMessage.messageBody,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
                     }
                 }
             }

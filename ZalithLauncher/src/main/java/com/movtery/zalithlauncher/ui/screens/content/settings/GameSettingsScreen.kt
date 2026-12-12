@@ -257,6 +257,14 @@ fun GameSettingsScreen(
                         summary = stringResource(R.string.settings_game_show_log_automatic_summary)
                     )
 
+                    SwitchSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Middle,
+                        unit = GameSettings.noCompactLog,
+                        title = stringResource(R.string.settings_game_no_compact_log_title),
+                        summary = stringResource(R.string.settings_game_no_compact_log_summary)
+                    )
+
                     IntSliderSettingsCard(
                         modifier = Modifier.fillMaxWidth(),
                         position = CardPosition.Middle,

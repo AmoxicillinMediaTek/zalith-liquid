@@ -1079,6 +1079,8 @@
     <string name="versions_config_game_args_summary">启动游戏时，额外传递给游戏的参数，将追加在版本自带的游戏参数之后</string>
     <string name="settings_game_show_log_automatic_title">自动显示日志</string>
     <string name="settings_game_show_log_automatic_summary">在游戏还未正式渲染画面前，自动显示日志</string>
+    <string name="settings_game_no_compact_log_title">不压缩日志</string>
+    <string name="settings_game_no_compact_log_summary">关闭并重新打开日志输出时保留先前的日志行（占用更多内存）</string>
     <string name="settings_game_log_text_size_title">日志字体大小</string>
     <string name="settings_game_log_text_size_summary">调整日志屏幕上的文字大小</string>
     <string name="settings_game_log_buffer_flush_interval_title">日志刷新间隔</string>

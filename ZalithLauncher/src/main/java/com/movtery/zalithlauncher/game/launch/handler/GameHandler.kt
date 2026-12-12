@@ -41,6 +41,7 @@ import com.movtery.zalithlauncher.game.sdl.handleGamepadKeyEvent
 import com.movtery.zalithlauncher.game.version.installed.GraphicsApi
 import com.movtery.zalithlauncher.game.version.installed.utils.isLowerVer
 import com.movtery.zalithlauncher.setting.ControlSettings
+import com.movtery.zalithlauncher.setting.GameSettings
 import com.movtery.zalithlauncher.setting.GameUiSettings
 import com.movtery.zalithlauncher.setting.enums.GamepadInputMode
 import com.movtery.zalithlauncher.terracotta.Terracotta
@@ -141,6 +142,11 @@ class GameHandler(
 
             loadLanguage(version.getVersionInfo()!!.minecraftVersion)
             save()
+        }
+
+        //开启“不压缩”时从游戏启动开始捕获，日志面板首次打开也能看到之前的日志
+        if (GameSettings.noCompactLog.getValue()) {
+            logSession.start()
         }
 
         super.execute(surface, screenSize, scope)

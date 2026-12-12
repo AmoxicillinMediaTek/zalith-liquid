@@ -67,6 +67,11 @@ object GameSettings : SettingsRegistry() {
     val showLogAutomatic = boolSetting("showLogAutomatic", false)
 
     /**
+     * 关闭日志输出面板时保留已捕获的日志行，不进行压缩
+     */
+    val noCompactLog = boolSetting("noCompactLog", false)
+
+    /**
      * 日志字体大小
      */
     val logTextSize = intSetting("logTextSize", 15, 5..20)

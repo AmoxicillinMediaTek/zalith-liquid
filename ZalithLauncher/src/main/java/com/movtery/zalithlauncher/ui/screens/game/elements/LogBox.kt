@@ -192,8 +192,12 @@ fun LogBox(
             }
         } else {
             scrollChannel.value = null
-            logSession.stop()
-            logSession.clear()
+            //会话由调用方持有时，开启“不压缩”则保留缓冲区并继续捕获
+            val retain = !ownsSession && GameSettings.noCompactLog.getValue()
+            if (!retain) {
+                logSession.stop()
+                logSession.clear()
+            }
         }
     }
 

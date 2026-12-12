@@ -2064,6 +2064,10 @@
     <string name="settings_game_show_log_automatic_title">Automatically Show Logs</string>
     <!-- Summary of the automatically show logs switch in the Game settings tab -->
     <string name="settings_game_show_log_automatic_summary">Automatically show logs before the game officially renders the screen</string>
+    <!-- Switch title in the Game settings tab to keep earlier log lines when the log output is closed -->
+    <string name="settings_game_no_compact_log_title">No compact</string>
+    <!-- Summary of the no compact switch in the Game settings tab -->
+    <string name="settings_game_no_compact_log_summary">Keep earlier log lines when you close and reopen the log output (uses more memory)</string>
     <!-- Slider title in the Game settings tab for the font size of the game log screen -->
     <string name="settings_game_log_text_size_title">Log Font Size</string>
     <!-- Summary of the log font size slider in the Game settings tab -->

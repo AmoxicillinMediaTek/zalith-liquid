@@ -765,6 +765,7 @@ fun GameScreen(
             onClose = {
                 onLogStateChange(LogState.CLOSE)
             },
+            session = gameHandler.logSession,
             selectedTab = logTab,
             onTabChange = onLogTabChange,
             modifier = Modifier.fillMaxSize()

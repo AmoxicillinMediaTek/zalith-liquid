@@ -47,6 +47,7 @@ import com.movtery.zalithlauncher.terracotta.Terracotta
 import com.movtery.zalithlauncher.ui.control.gamepad.isGamepadKeyEvent
 import com.movtery.zalithlauncher.ui.control.input.TextInputMode
 import com.movtery.zalithlauncher.ui.screens.game.GameScreen
+import com.movtery.zalithlauncher.ui.screens.game.elements.LogSession
 import com.movtery.zalithlauncher.ui.screens.game.elements.LogState
 import com.movtery.zalithlauncher.ui.screens.game.elements.LogTab
 import com.movtery.zalithlauncher.ui.screens.game.elements.mutableStateOfLog
@@ -92,6 +93,11 @@ class GameHandler(
      * 日志输出面板当前选中的标签页，关闭再打开时保持不变
      */
     private var logTab by mutableStateOf(LogTab.ALL)
+
+    /**
+     * 游戏会话级别的日志缓冲区，日志面板关闭时也能按需继续捕获
+     */
+    val logSession = LogSession()
 
     override suspend fun execute(
         surface: Surface,
@@ -149,6 +155,7 @@ class GameHandler(
     }
 
     override fun onDestroy() {
+        logSession.stop()
         Terracotta.setWaiting(false)
     }
 

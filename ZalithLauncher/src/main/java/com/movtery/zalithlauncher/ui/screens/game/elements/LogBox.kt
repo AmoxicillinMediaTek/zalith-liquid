@@ -53,10 +53,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -74,29 +73,12 @@ import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.movtery.zalithlauncher.R
-import com.movtery.zalithlauncher.bridge.LoggerBridge
 import com.movtery.zalithlauncher.setting.GameSettings
-import com.movtery.zalithlauncher.ui.screens.game.elements.log_parser.LogClassifier
-import com.movtery.zalithlauncher.ui.screens.game.elements.log_parser.LogHighlighter
-import com.movtery.zalithlauncher.ui.screens.game.elements.log_parser.LogLevel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.consumeAsFlow
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
-import java.util.Collections
-import java.util.concurrent.atomic.AtomicInteger
-import java.util.concurrent.atomic.AtomicLong
-import kotlin.time.Duration.Companion.milliseconds
-
-/** 游戏日志的最大保留行数 */
-private const val MAX_LOG_LINES = 2048
 
 /** 警告标签页的强调色 */
 private val WarningColor = Color(0xFFFFC107)
@@ -105,126 +87,27 @@ private val WarningColor = Color(0xFFFFC107)
 private val ErrorColor = Color(0xFFFF6B6B)
 
 /**
- * 单条游戏日志
- */
-private data class LogLine(
-    val id: Long,
-    val text: AnnotatedString,
-    /** 追加时分类得到的等级，用于后续索引与筛选 */
-    val level: LogLevel
-)
-
-/**
  * 请求滚动到某个标签页的底部
  */
 private data class ScrollRequest(val tab: LogTab, val animated: Boolean)
-
-/**
- * 本次追加是否包含警告/错误
- */
-private data class AppendResult(val hasWarning: Boolean, val hasError: Boolean)
-
-/**
- * 日志缓冲区、每行等级以及警告/错误索引
- *
- * 警告和错误索引使用不会因淘汰而改变绝对序号，配合 [evictedCount] 映射回当前缓冲区。
- */
-private class LogStore {
-    val lines = mutableStateListOf<LogLine>()
-    val warningIndices = mutableStateListOf<Int>()
-    val errorIndices = mutableStateListOf<Int>()
-
-    private var evictedCountState by mutableIntStateOf(0)
-    val evictedCount: Int get() = evictedCountState
-
-    private val lineId = AtomicLong(0)
-    private var nextIndex = 0
-    private var lastLevel: LogLevel? = null
-
-    fun append(texts: List<AnnotatedString>): AppendResult {
-        if (texts.isEmpty()) return AppendResult(hasWarning = false, hasError = false)
-
-        val newLines = ArrayList<LogLine>(texts.size)
-        val newWarnings = ArrayList<Int>()
-        val newErrors = ArrayList<Int>()
-
-        for (text in texts) {
-            val level = LogClassifier.classify(text.text, lastLevel)
-            lastLevel = level
-            val index = nextIndex++
-            newLines.add(LogLine(lineId.incrementAndGet(), text, level))
-            when (level) {
-                LogLevel.WARN -> newWarnings.add(index)
-                LogLevel.ERROR -> newErrors.add(index)
-                else -> Unit
-            }
-        }
-
-        lines.addAll(newLines)
-        if (newWarnings.isNotEmpty()) warningIndices.addAll(newWarnings)
-        if (newErrors.isNotEmpty()) errorIndices.addAll(newErrors)
-
-        val overflow = lines.size - MAX_LOG_LINES
-        if (overflow > 0) {
-            lines.subList(0, overflow).clear()
-            evictedCountState += overflow
-            warningIndices.dropBefore(evictedCountState)
-            errorIndices.dropBefore(evictedCountState)
-        }
-
-        return AppendResult(
-            hasWarning = newWarnings.isNotEmpty(),
-            hasError = newErrors.isNotEmpty()
-        )
-    }
-
-    fun lineAt(absoluteIndex: Int): LogLine? =
-        lines.getOrNull(absoluteIndex - evictedCount)
-
-    fun count(tab: LogTab): Int = when (tab) {
-        LogTab.ALL -> lines.size
-        LogTab.WARN -> warningIndices.size
-        LogTab.ERROR -> errorIndices.size
-    }
-
-    fun clear() {
-        lines.clear()
-        warningIndices.clear()
-        errorIndices.clear()
-        evictedCountState = 0
-        nextIndex = 0
-        lastLevel = null
-    }
-}
-
-/**
- * 丢弃已经被缓冲区淘汰的绝对索引
- */
-private fun MutableList<Int>.dropBefore(threshold: Int) {
-    var first = 0
-    while (first < size && this[first] < threshold) first++
-    if (first > 0) subList(0, first).clear()
-}
-
-/**
- * 将一次回调中的多行文本拆成逐行日志
- */
-private fun splitLogLines(raw: String): List<String> {
-    if (raw.isEmpty()) return emptyList()
-    val parts = raw.split('\n')
-    return if (parts.last().isEmpty()) parts.dropLast(1) else parts
-}
 
 @Composable
 fun LogBox(
     enableLog: Boolean,
     onClose: () -> Unit,
+    session: LogSession? = null,
     selectedTab: LogTab = LogTab.ALL,
     onTabChange: (LogTab) -> Unit = {},
     showTabs: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val activeTab = if (showTabs) selectedTab else LogTab.ALL
+
+    // 游戏会话传入的日志会话由调用方持有；独立使用时（JVM 启动屏）在组合内创建
+    val ownsSession = session == null
+    val localSession = remember { LogSession() }
+    val logSession = session ?: localSession
+    val store = logSession.store
 
     val allListState = rememberLazyListState()
     val warningListState = rememberLazyListState()
@@ -235,13 +118,9 @@ fun LogBox(
         LogTab.ERROR -> errorListState
     }
 
-    val store = remember { LogStore() }
-    val buffer = remember { Collections.synchronizedList(mutableListOf<String>()) }
     //元素表示该次滚动是否使用动画，自动跟随日志的滚动不带动画
     val scrollChannel = remember { mutableStateOf<Channel<ScrollRequest>?>(null) }
-    val clearGeneration = remember { AtomicInteger(0) }
 
-    val logHighlighter = remember { LogHighlighter() }
     var autoScrollDown by remember { mutableStateOf(true) }
 
     val currentTab by rememberUpdatedState(activeTab)
@@ -255,10 +134,9 @@ fun LogBox(
         TextUnit(textSize.toFloat() * 1.1f, TextUnitType.Sp)
     }
 
-    val config = remember {
-        object {
-            /** 缓冲区刷新间隔，单位：ms */
-            val BUFFER_FLUSH_INTERVAL: Long = GameSettings.logBufferFlushInterval.getValue().toLong()
+    DisposableEffect(logSession, ownsSession) {
+        onDispose {
+            if (ownsSession) logSession.stop()
         }
     }
 
@@ -268,67 +146,34 @@ fun LogBox(
         }
     }
 
-    LaunchedEffect(enableLog) {
+    LaunchedEffect(enableLog, logSession) {
         if (enableLog) {
-            scrollChannel.value = Channel(capacity = 100)
+            val channel = Channel<ScrollRequest>(capacity = 100)
+            scrollChannel.value = channel
+            logSession.start()
 
-            LoggerBridge.setListener { log ->
-                synchronized(buffer) {
-                    buffer.add(log)
-                }
+            //打开面板时，如果正在自动滚动，直接跳到底部
+            if (autoScrollDown) {
+                channel.trySend(ScrollRequest(activeTab, animated = false))
             }
 
-            launch(Dispatchers.Default) {
-                val mutex = Mutex()
-                while (isActive) {
-                    try {
-                        ensureActive()
-                        delay(config.BUFFER_FLUSH_INTERVAL.milliseconds)
-                        val generation = clearGeneration.get()
-                        val pending = mutableListOf<String>()
-
-                        mutex.withLock {
-                            synchronized(buffer) {
-                                if (buffer.isNotEmpty()) {
-                                    pending.addAll(buffer)
-                                    buffer.clear()
-                                }
-                            }
-                        }
-                        if (pending.isNotEmpty()) {
-                            val texts = pending.flatMap { raw ->
-                                splitLogLines(raw).map { line ->
-                                    logHighlighter.highlight(line)
-                                }
-                            }
-                            withContext(Dispatchers.Main) {
-                                if (generation != clearGeneration.get()) return@withContext
-                                if (texts.isEmpty()) return@withContext
-
-                                val appended = store.append(texts)
-
-                                val activeTabChanged = when (currentTab) {
-                                    LogTab.ALL -> true
-                                    LogTab.WARN -> appended.hasWarning
-                                    LogTab.ERROR -> appended.hasError
-                                }
-                                if (currentAutoScroll && activeTabChanged) {
-                                    //尝试进行滚动
-                                    scrollChannel.value?.trySend(
-                                        ScrollRequest(currentTab, animated = false)
-                                    )
-                                }
-                            }
-                        }
-                    } catch (_: CancellationException) {
-                        break
+            //追加日志时，仅当当前标签页有新内容时跟随滚动
+            launch(Dispatchers.Main) {
+                logSession.updates.collect { appended ->
+                    val activeTabChanged = when (currentTab) {
+                        LogTab.ALL -> true
+                        LogTab.WARN -> appended.hasWarning
+                        LogTab.ERROR -> appended.hasError
+                    }
+                    if (currentAutoScroll && activeTabChanged) {
+                        channel.trySend(ScrollRequest(currentTab, animated = false))
                     }
                 }
             }
 
             //自动滚动部分
             launch(Dispatchers.Main) {
-                scrollChannel.value?.consumeAsFlow()?.collect { request ->
+                channel.consumeAsFlow().collect { request ->
                     val count = store.count(request.tab)
                     if (count > 0) {
                         val state = when (request.tab) {
@@ -347,12 +192,8 @@ fun LogBox(
             }
         } else {
             scrollChannel.value = null
-            LoggerBridge.setListener(null)
-            clearGeneration.incrementAndGet()
-            store.clear()
-            synchronized(buffer) {
-                buffer.clear()
-            }
+            logSession.stop()
+            logSession.clear()
         }
     }
 
@@ -474,11 +315,7 @@ fun LogBox(
                     //清理
                     LogBoxIconButton(
                         onClick = {
-                            clearGeneration.incrementAndGet()
-                            store.clear()
-                            synchronized(buffer) {
-                                buffer.clear()
-                            }
+                            logSession.clear()
                         },
                         toggle = false
                     ) {

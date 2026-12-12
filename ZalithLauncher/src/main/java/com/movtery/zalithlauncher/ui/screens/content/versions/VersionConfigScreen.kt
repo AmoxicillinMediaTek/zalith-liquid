@@ -21,8 +21,10 @@ package com.movtery.zalithlauncher.ui.screens.content.versions
 import android.os.Build
 import android.os.Vibrator
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,6 +37,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -43,6 +46,9 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.game.account.Account
+import com.movtery.zalithlauncher.game.account.AccountsManager
+import com.movtery.zalithlauncher.game.account.getAccountTypeName
 import com.movtery.zalithlauncher.game.control.ControlManager
 import com.movtery.zalithlauncher.game.multirt.RuntimesManager
 import com.movtery.zalithlauncher.game.plugin.Plugin
@@ -74,6 +80,7 @@ import com.movtery.zalithlauncher.ui.screens.TitledNavKey
 import com.movtery.zalithlauncher.ui.screens.content.elements.MemoryPreview
 import com.movtery.zalithlauncher.ui.screens.content.elements.MicrophoneCheckOperation
 import com.movtery.zalithlauncher.ui.screens.content.elements.MicrophoneCheckState
+import com.movtery.zalithlauncher.ui.screens.content.elements.PlayerFace
 import com.movtery.zalithlauncher.ui.screens.content.settings.DriverSummaryLayout
 import com.movtery.zalithlauncher.ui.screens.content.settings.RendererConfigDialog
 import com.movtery.zalithlauncher.ui.screens.content.settings.RendererSummaryLayout
@@ -147,6 +154,15 @@ fun VersionConfigScreen(
             isVisible = isVisible
         ) {
             AnimatedItem { ctx ->
+                LauncherConfigs(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .animated(ctx),
+                    stateful = stateful,
+                )
+            }
+
+            AnimatedItem { ctx ->
                 VersionConfigs(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -177,6 +193,92 @@ fun VersionConfigScreen(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun LauncherConfigs(
+    stateful: StatefulVersionConfig,
+    modifier: Modifier = Modifier
+) {
+    SettingsCardColumn(
+        modifier = modifier
+    ) {
+        Text(
+            modifier = Modifier.padding(all = 8.dp),
+            text = stringResource(R.string.versions_config_launcher),
+            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.labelLarge
+        )
+
+        val accounts by AccountsManager.accountsFlow.collectAsStateWithLifecycle()
+        val globalAccount by AccountsManager.currentAccountFlow.collectAsStateWithLifecycle()
+        val accountItems = remember(accounts) { listOf<Account?>(null) + accounts }
+        val followGlobalText = stringResource(R.string.generic_follow_global)
+        val noAccountsHint = stringResource(R.string.versions_config_account_no_accounts)
+        // 已删除或无效的账号 ID 显示为跟随全局
+        val currentAccountId = stateful.accountId.takeIf { id ->
+            accountItems.any { (it?.uniqueUUID ?: "") == id }
+        }.orEmpty()
+
+        ListSettingsCard(
+            modifier = Modifier.fillMaxWidth(),
+            position = CardPosition.Single,
+            items = accountItems,
+            currentId = currentAccountId,
+            defaultId = "",
+            title = stringResource(R.string.versions_config_account_title),
+            summary = stringResource(R.string.versions_config_account_summary),
+            getItemText = { account ->
+                account?.username ?: followGlobalText
+            },
+            getItemId = { account ->
+                account?.uniqueUUID ?: ""
+            },
+            getItemSummary = { account ->
+                if (account != null) {
+                    Text(
+                        text = getAccountTypeName(account),
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                } else {
+                    val current = globalAccount
+                    val summaryText = when {
+                        accounts.isEmpty() -> noAccountsHint
+                        current != null -> stringResource(
+                            R.string.versions_config_account_currently,
+                            current.username
+                        )
+                        else -> stringResource(R.string.versions_config_account_none_selected)
+                    }
+                    Text(
+                        text = summaryText,
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
+            },
+            getItemLeading = { account ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (account != null) {
+                        PlayerFace(
+                            account = account,
+                            avatarSize = 28.dp
+                        )
+                    } else {
+                        Icon(
+                            modifier = Modifier.size(28.dp),
+                            painter = painterResource(R.drawable.ic_person_outlined),
+                            contentDescription = null
+                        )
+                    }
+                }
+            },
+            onValueChange = { account ->
+                stateful.accountId = account?.uniqueUUID.orEmpty()
+            }
+        )
     }
 }
 

@@ -63,6 +63,7 @@ import com.movtery.zalithlauncher.game.account.accountErrorText
 import com.movtery.zalithlauncher.game.account.auth_server.AuthServerHelper
 import com.movtery.zalithlauncher.game.account.isMicrosoftAccount
 import com.movtery.zalithlauncher.game.account.microsoftLogin
+import com.movtery.zalithlauncher.game.account.resolveAccountForVersion
 import com.movtery.zalithlauncher.game.plugin.ApkPlugin
 import com.movtery.zalithlauncher.game.plugin.natives.NativePluginManager
 import com.movtery.zalithlauncher.game.plugin.renderer.RendererPluginManager
@@ -288,7 +289,7 @@ fun LaunchGameOperation(
 
                 val quickPlay = operation.quickPlay
 
-                AccountsManager.currentAccountFlow.value ?: run {
+                resolveAccountForVersion(version) ?: run {
                     launchGameViewModel.updateOperation(LaunchGameOperation.NoAccount)
                     return@LaunchedEffect
                 }

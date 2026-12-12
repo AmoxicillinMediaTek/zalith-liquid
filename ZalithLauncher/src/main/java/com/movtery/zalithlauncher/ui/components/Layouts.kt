@@ -26,7 +26,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
@@ -175,6 +177,7 @@ fun SimpleListItem(
     selected: Boolean,
     itemName: String,
     summary: (@Composable () -> Unit)? = null,
+    leading: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
     onClick: () -> Unit = {}
 ) {
@@ -188,6 +191,10 @@ fun SimpleListItem(
             selected = selected,
             onClick = onClick
         )
+        leading?.let {
+            it.invoke()
+            Spacer(modifier = Modifier.width(12.dp))
+        }
         Column(
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {

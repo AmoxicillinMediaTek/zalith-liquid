@@ -719,6 +719,12 @@
     <string name="versions_overview_logs_folder">日誌資料夾</string>
     <string name="versions_overview_crash_report_folder">崩潰報告資料夾</string>
     <string name="versions_overview_log">執行日誌</string>
+    <string name="versions_config_launcher">啟動器</string>
+    <string name="versions_config_account_title">帳號</string>
+    <string name="versions_config_account_summary">選擇此執行個體啟動時使用的帳號</string>
+    <string name="versions_config_account_currently">目前：%1$s</string>
+    <string name="versions_config_account_none_selected">尚未選擇帳號</string>
+    <string name="versions_config_account_no_accounts">尚無帳號，請先在帳號管理中新增。</string>
     <string name="versions_config_version_settings">版本獨立設定</string>
     <string name="versions_config_game_settings">遊戲獨立設定</string>
     <string name="versions_config_support_settings">額外支援設定</string>

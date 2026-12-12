@@ -181,6 +181,7 @@ fun <E> ListSettingsCard(
     getItemText: @Composable (E) -> String,
     getItemId: (E) -> String,
     getItemSummary: (@Composable (E) -> Unit)? = null,
+    getItemLeading: (@Composable (E) -> Unit)? = null,
     trailingIcon: (@Composable RowScope.() -> Unit)? = null,
     enabled: Boolean = true,
     autoCollapse: Boolean = true,
@@ -212,6 +213,9 @@ fun <E> ListSettingsCard(
                 selected = getItemId(selectedItem) == getItemId(item),
                 itemName = getItemText(item),
                 summary = getItemSummary?.let {
+                    { it.invoke(item) }
+                },
+                leading = getItemLeading?.let {
                     { it.invoke(item) }
                 },
                 onClick = {

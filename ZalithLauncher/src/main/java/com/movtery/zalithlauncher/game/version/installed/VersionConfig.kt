@@ -113,6 +113,9 @@ class VersionConfig(
     var touchVibrateDuration: Int = 100
     @SerializedName("touchVibrateKind")
     var touchVibrateKind: VibrationHandler.VibrateKind? = null
+    /** 此版本启动时使用的账号 ID；null 或空字符串表示跟随全局账号 */
+    @SerializedName("accountId")
+    var accountId: String? = null
 
     constructor(
         filePath: File,
@@ -135,6 +138,7 @@ class VersionConfig(
         ramAllocation: Int = -1,
         touchVibrateDuration: Int = 100,
         touchVibrateKind: VibrationHandler.VibrateKind? = null,
+        accountId: String? = null,
     ) : this(filePath) {
         this.isolationType = isolationType
         this.skipGameIntegrityCheck = skipGameIntegrityCheck
@@ -155,6 +159,7 @@ class VersionConfig(
         this.ramAllocation = ramAllocation
         this.touchVibrateDuration = touchVibrateDuration
         this.touchVibrateKind = touchVibrateKind
+        this.accountId = accountId
     }
 
     fun copy(): VersionConfig = VersionConfig(
@@ -178,6 +183,7 @@ class VersionConfig(
         ramAllocation,
         touchVibrateDuration,
         touchVibrateKind,
+        accountId,
     )
 
     /**
@@ -202,7 +208,8 @@ class VersionConfig(
                 getStringNotNull(serverIp) != getStringNotNull(other.serverIp) ||
                 ramAllocation != other.ramAllocation ||
                 touchVibrateDuration != other.touchVibrateDuration ||
-                touchVibrateKind != other.touchVibrateKind
+                touchVibrateKind != other.touchVibrateKind ||
+                getStringNotNull(accountId) != getStringNotNull(other.accountId)
     }
 
     fun save() {
@@ -272,6 +279,7 @@ class VersionConfig(
             writeInt(ramAllocation)
             writeInt(touchVibrateDuration)
             writeInt(touchVibrateKind?.ordinal ?: -1)
+            writeString(accountId)
         }
     }
 
@@ -297,6 +305,7 @@ class VersionConfig(
             val ramAllocation = parcel.readInt()
             val touchVibrateDuration = parcel.readInt()
             val touchVibrateKind = VibrationHandler.VibrateKind.entries.getOrNull(parcel.readInt())
+            val accountId = parcel.readString()
 
             return VersionConfig(
                 versionPath,
@@ -319,6 +328,7 @@ class VersionConfig(
                 ramAllocation,
                 touchVibrateDuration,
                 touchVibrateKind,
+                accountId,
             )
         }
 
@@ -359,7 +369,7 @@ class VersionConfig(
 
         /**
          * 为整合包创建版本配置：如果整合包通过 overrides 预置了 ZalithLauncher/version.config，
-         * 则沿用其中的渲染器、驱动与图形 API 设置，其余设置保持默认
+         * 则沿用其中的渲染器、驱动、图形 API 与独立账号设置，其余设置保持默认
          */
         fun createIsolationForModPack(versionPath: File): VersionConfig {
             val config = createIsolation(versionPath)
@@ -372,7 +382,9 @@ class VersionConfig(
                 config.renderer = preset.renderer
                 config.driver = preset.driver
                 config.graphicsApi = preset.graphicsApi
-                Logger.info(TAG, "Applied modpack preset: renderer=${config.renderer}, driver=${config.driver}, graphicsApi=${config.graphicsApi}")
+                //保留导出时指定的独立账号；账号不存在时启动阶段会自动回退到全局账号
+                config.accountId = preset.accountId
+                Logger.info(TAG, "Applied modpack preset: renderer=${config.renderer}, driver=${config.driver}, graphicsApi=${config.graphicsApi}, accountId=${config.accountId}")
             }.onFailure { e ->
                 Logger.warning(TAG, "Failed to read the modpack preset version configuration.", e)
             }

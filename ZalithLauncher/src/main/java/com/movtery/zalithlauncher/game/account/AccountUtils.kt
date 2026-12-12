@@ -34,6 +34,7 @@ import com.movtery.zalithlauncher.game.account.microsoft.AuthType
 import com.movtery.zalithlauncher.game.account.microsoft.fetchDeviceCodeResponse
 import com.movtery.zalithlauncher.game.account.microsoft.getTokenResponse
 import com.movtery.zalithlauncher.game.account.microsoft.microsoftAuthAsync
+import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.path.DOWNLOAD_OKHTTP_CLIENT
 import com.movtery.zalithlauncher.path.URL_USER_AGENT
 import com.movtery.zalithlauncher.ui.AndroidStringText
@@ -395,6 +396,20 @@ fun getAccountTypeName(account: Account): String {
     } else {
         stringResource(R.string.account_type_local)
     }
+}
+
+/**
+ * 解析指定版本启动时应使用的账号。
+ *
+ * 版本配置了有效的独立账号时使用该账号；未配置、账号已被删除或 ID 已失效时，
+ * 回退到全局当前账号。此函数不会修改全局账号状态。
+ */
+fun resolveAccountForVersion(version: Version): Account? {
+    val accountId = version.getVersionConfig().accountId
+    if (accountId.isNullOrBlank()) return AccountsManager.currentAccountFlow.value
+    return AccountsManager.accountsFlow.value
+        .find { it.uniqueUUID == accountId }
+        ?: AccountsManager.currentAccountFlow.value
 }
 
 /**

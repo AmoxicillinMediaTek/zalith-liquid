@@ -1477,6 +1477,18 @@
     <string name="versions_overview_crash_report_folder">Crash Report Folder</string>
     <!-- Button on the version overview page to share the running log; also the log screen title -->
     <string name="versions_overview_log">Running Log</string>
+    <!-- Section header for launcher-level settings on the version config page -->
+    <string name="versions_config_launcher">Launcher</string>
+    <!-- Title of the account setting on the version config page -->
+    <string name="versions_config_account_title">Account</string>
+    <!-- Summary of the account setting choosing which account this instance launches with -->
+    <string name="versions_config_account_summary">Choose which account this instance launches with</string>
+    <!-- Subtitle of the Follow Global account option; %1$s is the current global account name -->
+    <string name="versions_config_account_currently">Currently: %1$s</string>
+    <!-- Subtitle shown when no global account is selected -->
+    <string name="versions_config_account_none_selected">No account selected</string>
+    <!-- Hint shown when there are no accounts to choose from -->
+    <string name="versions_config_account_no_accounts">No accounts yet. Add one in Account manager.</string>
     <!-- Section header for version-specific settings on the version config page -->
     <string name="versions_config_version_settings">Version-Specific Settings</string>
     <!-- Section header for game-specific settings on the version config page -->

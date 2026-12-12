@@ -111,6 +111,7 @@ import com.movtery.zalithlauncher.ui.screens.game.elements.GameMenuSubscreen
 import com.movtery.zalithlauncher.ui.screens.game.elements.GamepadModePromptDialog
 import com.movtery.zalithlauncher.ui.screens.game.elements.LogBox
 import com.movtery.zalithlauncher.ui.screens.game.elements.LogState
+import com.movtery.zalithlauncher.ui.screens.game.elements.LogTab
 import com.movtery.zalithlauncher.ui.screens.game.elements.ReplacementControlOperation
 import com.movtery.zalithlauncher.ui.screens.game.elements.ReplacementControlState
 import com.movtery.zalithlauncher.ui.screens.game.elements.SendKeycodeOperation
@@ -577,6 +578,8 @@ fun GameScreen(
     onInfoBoxClose: () -> Unit,
     logState: LogState,
     onLogStateChange: (LogState) -> Unit,
+    logTab: LogTab,
+    onLogTabChange: (LogTab) -> Unit,
     textInputMode: TextInputMode,
     isTouchProxyEnabled: Boolean,
     onInputAreaRectUpdated: (IntRect?) -> Unit,
@@ -762,6 +765,8 @@ fun GameScreen(
             onClose = {
                 onLogStateChange(LogState.CLOSE)
             },
+            selectedTab = logTab,
+            onTabChange = onLogTabChange,
             modifier = Modifier.fillMaxSize()
         )
 

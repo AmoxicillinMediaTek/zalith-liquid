@@ -39,19 +39,19 @@ val INFO = LogLevelRule(
 )
 
 val ERROR = LogLevelRule(
-    identifiers = listOf("ERROR", "Error"),
-    textColor = Color(0xFF6AAB73),
+    identifiers = listOf("ERROR", "Error", "FATAL", "Fatal", "SEVERE", "Severe"),
+    textColor = Color(0xFFFF6B6B),
     backgroundColor = null
 )
 
 val DEBUG = LogLevelRule(
-    identifiers = listOf("DEBUG", "Debug"),
+    identifiers = listOf("TRACE", "Trace", "DEBUG", "Debug"),
     textColor = Color.White,
     backgroundColor = Color(0xFF43698D)
 )
 
 val WARN = LogLevelRule(
-    identifiers = listOf("WARN", "Warn"),
-    textColor = Color.White,
+    identifiers = listOf("WARN", "Warn", "WARNING", "Warning"),
+    textColor = Color(0xFFFFC107),
     backgroundColor = Color(0xFF656E76)
 )

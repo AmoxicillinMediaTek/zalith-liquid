@@ -798,6 +798,16 @@
     <string name="game_button_force_close">Force Close</string>
     <!-- Button on the JVM startup screen to toggle the game log output view -->
     <string name="game_button_log_output">Log Output</string>
+    <!-- Tab in the in-game log output panel showing every log line -->
+    <string name="game_log_tab_all">All</string>
+    <!-- Tab in the in-game log output panel showing warnings only -->
+    <string name="game_log_tab_warnings">Warnings</string>
+    <!-- Tab in the in-game log output panel showing errors only -->
+    <string name="game_log_tab_errors">Errors</string>
+    <!-- Empty state of the warnings tab in the in-game log output panel -->
+    <string name="game_log_empty_warnings">No warnings</string>
+    <!-- Empty state of the errors tab in the in-game log output panel -->
+    <string name="game_log_empty_errors">No errors</string>
     <!-- Touch button on the JVM startup screen simulating a left mouse click -->
     <string name="game_button_mouse_left">Left Click</string>
     <!-- Touch button on the JVM startup screen simulating a right mouse click -->

@@ -437,6 +437,11 @@
     <string name="game_button_input">输入法</string>
     <string name="game_button_force_close">强制关闭</string>
     <string name="game_button_log_output">日志输出</string>
+    <string name="game_log_tab_all">全部</string>
+    <string name="game_log_tab_warnings">警告</string>
+    <string name="game_log_tab_errors">错误</string>
+    <string name="game_log_empty_warnings">没有警告</string>
+    <string name="game_log_empty_errors">没有错误</string>
     <string name="game_button_mouse_left">鼠标左键</string>
     <string name="game_button_mouse_right">鼠标右键</string>
     <string name="game_dialog_force_close_message">您确定要强制关闭，并返回主界面吗？</string>

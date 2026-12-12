@@ -48,6 +48,7 @@ import com.movtery.zalithlauncher.ui.control.gamepad.isGamepadKeyEvent
 import com.movtery.zalithlauncher.ui.control.input.TextInputMode
 import com.movtery.zalithlauncher.ui.screens.game.GameScreen
 import com.movtery.zalithlauncher.ui.screens.game.elements.LogState
+import com.movtery.zalithlauncher.ui.screens.game.elements.LogTab
 import com.movtery.zalithlauncher.ui.screens.game.elements.mutableStateOfLog
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
@@ -86,6 +87,11 @@ class GameHandler(
      * 日志展示状态
      */
     private var logState by mutableStateOfLog()
+
+    /**
+     * 日志输出面板当前选中的标签页，关闭再打开时保持不变
+     */
+    private var logTab by mutableStateOf(LogTab.ALL)
 
     override suspend fun execute(
         surface: Surface,
@@ -240,6 +246,8 @@ class GameHandler(
             onInfoBoxClose = { showGameInfo = false },
             logState = logState,
             onLogStateChange = { logState = it },
+            logTab = logTab,
+            onLogTabChange = { logTab = it },
             textInputMode = textInputMode,
             isTouchProxyEnabled = version.enableTouchProxy,
             onInputAreaRectUpdated = { _inputArea.value = it },

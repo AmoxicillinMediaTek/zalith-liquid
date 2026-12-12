@@ -25,6 +25,15 @@ import com.movtery.zalithlauncher.ui.screens.game.elements.LogState.CLOSE
 import com.movtery.zalithlauncher.ui.screens.game.elements.LogState.SHOW_BEFORE_LOADING
 
 /**
+ * 日志输出面板的筛选标签页
+ */
+enum class LogTab {
+    ALL,
+    WARN,
+    ERROR
+}
+
+/**
  * 控制日志的显示状态
  */
 enum class LogState(val value: Boolean) {

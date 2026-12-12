@@ -92,6 +92,7 @@ fun JVMScreen(
             onClose = {
                 onLogStateChange(LogState.CLOSE)
             },
+            showTabs = false,
             modifier = Modifier.fillMaxSize()
         )
 

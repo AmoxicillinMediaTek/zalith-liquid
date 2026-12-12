@@ -74,5 +74,5 @@ object GameSettings : SettingsRegistry() {
     /**
      * 日志缓冲区刷新时间
      */
-    val logBufferFlushInterval = intSetting("logBufferFlushInterval", 200, 100..1000)
+    val logBufferFlushInterval = intSetting("logBufferFlushInterval", 100, 100..1000)
 }

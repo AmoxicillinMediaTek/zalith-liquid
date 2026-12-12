@@ -206,7 +206,10 @@ class GameLauncher(
     override fun initEnv(screenSize: IntSize): MutableMap<String, String> {
         val envMap = super.initEnv(screenSize)
 
-        envMap["DRIVER_PATH"] = DriverPluginManager.getDriver(version.getDriver()).path
+        val driver = DriverPluginManager.getDriver(version.getDriver())
+        envMap["DRIVER_PATH"] = driver.path
+        envMap["DRIVER_LIB"] = driver.lib
+        envMap["DRIVER_GPU"] = driver.gpu.id
         envMap["POJAV_ZINK_PREFER_SYSTEM_DRIVER"] = if (version.isZinkPreferSystemDriverEnabled()) "1" else "0"
 
         checkAndUsedJSPH(envMap, runtime)
@@ -480,7 +483,7 @@ private fun setRendererEnv(
     val rendererId = renderer.getRendererId()
 
     // SDL 环境变量
-    envMap["SDL_OPENGL_LIBRARY"] = rendererId
+    envMap["SDL_OPENGL_LIBRARY"] = renderer.getRendererLibrary()
 
     if (rendererId.startsWith("opengles2")) {
         envMap["LIBGL_ES"] = "2"
@@ -490,12 +493,12 @@ private fun setRendererEnv(
         envMap["LIBGL_NORMALIZE"] = "1"
     }
 
-    if (renderer is ConfigurableRenderer) {
-        envMap += checkNotNull(configuredRenderer) {
+    envMap += if (renderer is ConfigurableRenderer) {
+        checkNotNull(configuredRenderer) {
             "Renderer configuration has not been prepared"
         }.environment
     } else {
-        envMap += renderer.getRendererEnv().value
+        renderer.getRendererEnv().value
     }
 
     renderer.getRendererEGL()?.let { eglName ->

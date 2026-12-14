@@ -64,6 +64,11 @@ sealed interface NormalNavKey : TitledNavKey {
         @Contextual override val title: AndroidStringText = androidText(R.string.terracotta_terracotta)
     }
 
+    /** AI 助手屏幕 */
+    @Serializable data object Ai : NormalNavKey {
+        @Contextual override val title: AndroidStringText = androidText(R.string.ai_assistant)
+    }
+
     /** 查看日志屏幕 */
     @Serializable data class LogView(
         val logPath: String

@@ -101,6 +101,7 @@ import com.movtery.zalithlauncher.ui.screens.content.FileSelectorScreen
 import com.movtery.zalithlauncher.ui.screens.content.LauncherScreen
 import com.movtery.zalithlauncher.ui.screens.content.LicenseScreen
 import com.movtery.zalithlauncher.ui.screens.content.LogViewScreen
+import com.movtery.zalithlauncher.ai.AiScreen
 import com.movtery.zalithlauncher.ui.screens.content.MultiplayerScreen
 import com.movtery.zalithlauncher.ui.screens.content.SettingsScreen
 import com.movtery.zalithlauncher.ui.screens.content.VersionExportScreen
@@ -208,6 +209,9 @@ fun MainScreen(
                         screenKey = NormalNavKey.Multiplayer
                     )
                 },
+                toAiScreen = {
+                    screenBackStackModel.mainScreen.navigateTo(NormalNavKey.Ai)
+                },
                 changeExpandedState = {
                     changeTasksExpandedState()
                 },
@@ -258,6 +262,7 @@ private fun <E: TitledNavKey> TopBar(
     toSettingsScreen: () -> Unit,
     toDownloadScreen: () -> Unit,
     toMultiplayerScreen: () -> Unit,
+    toAiScreen: () -> Unit,
     changeExpandedState: () -> Unit,
 ) {
     val festivals = LocalFestivals.current
@@ -265,6 +270,7 @@ private fun <E: TitledNavKey> TopBar(
     val inMultiplayerScreen = mainScreenKey is NormalNavKey.Multiplayer
     val inDownloadScreen = mainScreenKey is NestedNavKey.Download
     val inSettingsScreen = mainScreenKey is NestedNavKey.Settings
+    val inAiScreen = mainScreenKey is NormalNavKey.Ai
 
     CompositionLocalProvider(
         LocalContentColor provides contentColor
@@ -414,6 +420,15 @@ private fun <E: TitledNavKey> TopBar(
                         )
                     }
                 }
+
+                TopBarRailItem(
+                    selected = inAiScreen,
+                    painter = painterResource(R.drawable.ic_ai_assistant),
+                    text = stringResource(R.string.ai_assistant),
+                    onClick = {
+                        if (!inAiScreen) toAiScreen()
+                    },
+                )
 
                 TopBarRailItem(
                     selected = inMultiplayerScreen,
@@ -649,6 +664,19 @@ private fun NavigationUI(
                     MultiplayerScreen(
                         backScreenViewModel = screenBackStackModel,
                         eventViewModel = eventViewModel
+                    )
+                }
+                entry<NormalNavKey.Ai> {
+                    AiScreen(
+                        backStackViewModel = screenBackStackModel,
+                        openSettings = {
+                            screenBackStackModel.settingsScreen.backStack
+                                .clearWith(NormalNavKey.Settings.Launcher)
+                            screenBackStackModel.mainScreen.removeAndNavigateTo(
+                                removes = screenBackStackModel.clearBeforeNavKeys,
+                                screenKey = screenBackStackModel.settingsScreen
+                            )
+                        }
                     )
                 }
                 entry<NormalNavKey.LogView> { key ->

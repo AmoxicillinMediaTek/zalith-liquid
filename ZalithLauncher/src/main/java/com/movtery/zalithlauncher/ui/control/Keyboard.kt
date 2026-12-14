@@ -406,6 +406,32 @@ fun GamepadSpecialArea(
                 selected = selected
             )
         }
+        //鼠标按键4（侧键后退）
+        item {
+            val selected = remember(refreshed) { isSelected(ControlEventKeycode.GLFW_MOUSE_BUTTON_4) }
+            InfoLayoutTextItem(
+                modifier = Modifier.fillMaxWidth(),
+                title = stringResource(R.string.control_editor_edit_event_launcher_mouse_button4),
+                onClick = {
+                    onTap(ControlEventKeycode.GLFW_MOUSE_BUTTON_4)
+                },
+                showArrow = false,
+                selected = selected
+            )
+        }
+        //鼠标按键5（侧键前进）
+        item {
+            val selected = remember(refreshed) { isSelected(ControlEventKeycode.GLFW_MOUSE_BUTTON_5) }
+            InfoLayoutTextItem(
+                modifier = Modifier.fillMaxWidth(),
+                title = stringResource(R.string.control_editor_edit_event_launcher_mouse_button5),
+                onClick = {
+                    onTap(ControlEventKeycode.GLFW_MOUSE_BUTTON_5)
+                },
+                showArrow = false,
+                selected = selected
+            )
+        }
         //鼠标右键
         item {
             val selected = remember(refreshed) { isSelected(ControlEventKeycode.GLFW_MOUSE_BUTTON_RIGHT) }

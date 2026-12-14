@@ -2610,6 +2610,10 @@
     <string name="control_editor_edit_event_launcher_mouse_left">Mouse Left Button</string>
     <!-- Launcher event option, the mouse middle button; also shown in the on screen keyboard and gamepad settings -->
     <string name="control_editor_edit_event_launcher_mouse_middle">Mouse Middle Button</string>
+    <!-- Launcher event option, the mouse button 4 (Back); also shown in the on screen keyboard and gamepad settings -->
+    <string name="control_editor_edit_event_launcher_mouse_button4">Mouse Button 4 (Back)</string>
+    <!-- Launcher event option, the mouse button 5 (Forward); also shown in the on screen keyboard and gamepad settings -->
+    <string name="control_editor_edit_event_launcher_mouse_button5">Mouse Button 5 (Forward)</string>
     <!-- Launcher event option, the mouse right button; also shown in the on screen keyboard and gamepad settings -->
     <string name="control_editor_edit_event_launcher_mouse_right">Mouse Right Button</string>
     <!-- Launcher event option, the mouse wheel scrolls up continuously -->

@@ -52,6 +52,8 @@ private data class LauncherEventState(
     val switchMenu: Boolean = false,
     val mouseLeft: Boolean = false,
     val mouseMiddle: Boolean = false,
+    val mouseButton4: Boolean = false,
+    val mouseButton5: Boolean = false,
     val mouseRight: Boolean = false,
     val mouseScrollUp: Boolean = false,
     val mouseScrollUpSingle: Boolean = false,
@@ -75,6 +77,8 @@ private fun computeLauncherEventState(events: List<ClickEvent>): LauncherEventSt
             if (!switchMenu) switchMenu = event.key == LAUNCHER_EVENT_SWITCH_MENU
             if (!mouseLeft) mouseLeft = event.key == ControlEventKeycode.GLFW_MOUSE_BUTTON_LEFT
             if (!mouseMiddle) mouseMiddle = event.key == ControlEventKeycode.GLFW_MOUSE_BUTTON_MIDDLE
+            if (!mouseButton4) mouseButton4 = event.key == ControlEventKeycode.GLFW_MOUSE_BUTTON_4
+            if (!mouseButton5) mouseButton5 = event.key == ControlEventKeycode.GLFW_MOUSE_BUTTON_5
             if (!mouseRight) mouseRight = event.key == ControlEventKeycode.GLFW_MOUSE_BUTTON_RIGHT
             if (!mouseScrollUp) mouseScrollUp = event.key == LAUNCHER_EVENT_SCROLL_UP
             if (!mouseScrollUpSingle) mouseScrollUpSingle = event.key == LAUNCHER_EVENT_SCROLL_UP_SINGLE
@@ -87,6 +91,8 @@ private fun computeLauncherEventState(events: List<ClickEvent>): LauncherEventSt
         switchMenu = switchMenu,
         mouseLeft = mouseLeft,
         mouseMiddle = mouseMiddle,
+        mouseButton4 = mouseButton4,
+        mouseButton5 = mouseButton5,
         mouseRight = mouseRight,
         mouseScrollUp = mouseScrollUp,
         mouseScrollUpSingle = mouseScrollUpSingle,
@@ -152,6 +158,22 @@ fun LauncherEventsEdit(
             title = stringResource(R.string.control_editor_edit_event_launcher_mouse_middle),
             value = eventData.mouseMiddle,
             onValueChange = { toggleEvent(it, ClickEvent(ClickEvent.Type.LauncherEvent, ControlEventKeycode.GLFW_MOUSE_BUTTON_MIDDLE)) }
+        )
+
+        // 鼠标按键 4（侧键后退）
+        InfoLayoutSwitchItem(
+            modifier = Modifier.fillMaxWidth(),
+            title = stringResource(R.string.control_editor_edit_event_launcher_mouse_button4),
+            value = eventData.mouseButton4,
+            onValueChange = { toggleEvent(it, ClickEvent(ClickEvent.Type.LauncherEvent, ControlEventKeycode.GLFW_MOUSE_BUTTON_4)) }
+        )
+
+        // 鼠标按键 5（侧键前进）
+        InfoLayoutSwitchItem(
+            modifier = Modifier.fillMaxWidth(),
+            title = stringResource(R.string.control_editor_edit_event_launcher_mouse_button5),
+            value = eventData.mouseButton5,
+            onValueChange = { toggleEvent(it, ClickEvent(ClickEvent.Type.LauncherEvent, ControlEventKeycode.GLFW_MOUSE_BUTTON_5)) }
         )
 
         // 鼠标右键

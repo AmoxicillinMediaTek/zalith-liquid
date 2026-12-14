@@ -232,7 +232,9 @@ fun GamepadKeyListener(
         return when (event) {
             ControlEventKeycode.GLFW_MOUSE_BUTTON_LEFT,
             ControlEventKeycode.GLFW_MOUSE_BUTTON_RIGHT,
-            ControlEventKeycode.GLFW_MOUSE_BUTTON_MIDDLE
+            ControlEventKeycode.GLFW_MOUSE_BUTTON_MIDDLE,
+            ControlEventKeycode.GLFW_MOUSE_BUTTON_4,
+            ControlEventKeycode.GLFW_MOUSE_BUTTON_5
                 -> ClickEvent(type = ClickEvent.Type.LauncherEvent, event)
 
             SPECIAL_KEY_MOUSE_SCROLL_UP -> ClickEvent(type = ClickEvent.Type.LauncherEvent, LAUNCHER_EVENT_SCROLL_UP_SINGLE)

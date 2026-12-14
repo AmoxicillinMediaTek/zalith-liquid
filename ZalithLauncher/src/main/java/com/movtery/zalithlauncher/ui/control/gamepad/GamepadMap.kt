@@ -104,6 +104,8 @@ fun getNameByGamepadEvent(code: String): String {
         ControlEventKeycode.GLFW_MOUSE_BUTTON_LEFT -> stringResource(R.string.control_editor_edit_event_launcher_mouse_left)
         ControlEventKeycode.GLFW_MOUSE_BUTTON_RIGHT -> stringResource(R.string.control_editor_edit_event_launcher_mouse_right)
         ControlEventKeycode.GLFW_MOUSE_BUTTON_MIDDLE -> stringResource(R.string.control_editor_edit_event_launcher_mouse_middle)
+        ControlEventKeycode.GLFW_MOUSE_BUTTON_4 -> stringResource(R.string.control_editor_edit_event_launcher_mouse_button4)
+        ControlEventKeycode.GLFW_MOUSE_BUTTON_5 -> stringResource(R.string.control_editor_edit_event_launcher_mouse_button5)
         SPECIAL_KEY_MOUSE_SCROLL_UP -> stringResource(R.string.control_editor_edit_event_launcher_mouse_scroll_up_single)
         SPECIAL_KEY_MOUSE_SCROLL_DOWN -> stringResource(R.string.control_editor_edit_event_launcher_mouse_scroll_down_single)
         else -> remember(code) {

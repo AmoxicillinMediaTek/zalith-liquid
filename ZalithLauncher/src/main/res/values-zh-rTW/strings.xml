@@ -1394,6 +1394,8 @@
     <string name="control_editor_edit_event_launcher_switch_menu">切換選單</string>
     <string name="control_editor_edit_event_launcher_mouse_left">滑鼠左鍵</string>
     <string name="control_editor_edit_event_launcher_mouse_middle">滑鼠中鍵</string>
+    <string name="control_editor_edit_event_launcher_mouse_button4">滑鼠按鍵 4（後退）</string>
+    <string name="control_editor_edit_event_launcher_mouse_button5">滑鼠按鍵 5（前進）</string>
     <string name="control_editor_edit_event_launcher_mouse_right">滑鼠右鍵</string>
     <string name="control_editor_edit_event_launcher_mouse_scroll_up">持續滑鼠滾輪上</string>
     <string name="control_editor_edit_event_launcher_mouse_scroll_up_single">單次滑鼠滾輪上</string>

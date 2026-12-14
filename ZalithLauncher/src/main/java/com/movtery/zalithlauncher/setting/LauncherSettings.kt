@@ -139,4 +139,14 @@ object LauncherSettings : SettingsRegistry() {
         MirrorSourceType.AUTO,
         MirrorSourceType.LEGACY_NAMES
     )
+
+    /**
+     * AI 服务商列表（JSON 字符串），由 [com.movtery.zalithlauncher.ai.AiProviderStore] 读写
+     */
+    val aiProvidersJson = stringSetting("aiProvidersJson", "[]")
+
+    /**
+     * 是否已阅读 AI 隐私提示
+     */
+    val aiPrivacyAccepted = boolSetting("aiPrivacyAccepted", false)
 }

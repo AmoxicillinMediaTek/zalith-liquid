@@ -3105,4 +3105,73 @@
     <string name="guide_joystick_events_events_text2">If you only want to control the game, just edit the actual key bindings in the \"Key\" section</string>
     <!-- Error shown when deleting entries from the content manager fails -->
     <string name="fm_error_delete_failed">Delete failed</string>
+
+    <!-- AI assistant -->
+    <string name="ai_assistant">AI Assistant</string>
+    <string name="ai_new_chat">New chat</string>
+    <string name="ai_search_chats">Search chats</string>
+    <string name="ai_today">Today</string>
+    <string name="ai_yesterday">Yesterday</string>
+    <string name="ai_earlier">Earlier</string>
+    <string name="ai_rename">Rename</string>
+    <string name="ai_delete">Delete</string>
+    <string name="ai_delete_chat_confirm">Delete this chat?</string>
+    <string name="ai_empty_title">Ask about your instances</string>
+    <string name="ai_empty_body">Check logs, find mods, compare loader versions, or update content. Configure a provider in Settings &gt; Launcher &gt; AI Providers.</string>
+    <string name="ai_open_settings">Open Settings</string>
+    <string name="ai_composer_hint">Ask about your instances…</string>
+    <string name="ai_send">Send</string>
+    <string name="ai_stop">Stop</string>
+    <string name="ai_copy">Copy</string>
+    <string name="ai_copied">Copied</string>
+    <string name="ai_retry">Retry</string>
+    <string name="ai_thinking">Thinking…</string>
+    <string name="ai_thought_for">Thought for %1$d s</string>
+    <string name="ai_tool_running">Running</string>
+    <string name="ai_tool_done">Done</string>
+    <string name="ai_tool_pending">Needs approval</string>
+    <string name="ai_tool_denied">Denied</string>
+    <string name="ai_tool_error">Error</string>
+    <string name="ai_allow">Allow</string>
+    <string name="ai_deny">Deny</string>
+    <string name="ai_privacy_title">Before you start</string>
+    <string name="ai_privacy_body">Messages you send, along with selected instance details and tool results, are sent to the AI provider you configure. API keys are stored encrypted on this device. Logs are redacted before being sent.</string>
+    <string name="ai_privacy_accept">I understand</string>
+    <string name="ai_no_provider">No provider configured</string>
+    <string name="ai_no_model">No model</string>
+    <string name="ai_choose_model">Choose model</string>
+    <string name="ai_error_detail">Details</string>
+    <string name="ai_result">Result</string>
+    <string name="ai_provider">Provider</string>
+    <string name="ai_model">Model</string>
+    <string name="ai_no_chats">No chats yet</string>
+    <string name="ai_tool_args">Arguments</string>
+    <string name="ai_show_more">Show more</string>
+    <string name="ai_show_less">Show less</string>
+
+    <!-- AI provider settings -->
+    <string name="settings_ai_providers">AI Providers</string>
+    <string name="settings_ai_providers_summary">Connect OpenAI-compatible services for the built-in assistant.</string>
+    <string name="settings_ai_add_provider">Add provider</string>
+    <string name="settings_ai_provider_name">Name</string>
+    <string name="settings_ai_base_url">Base URL</string>
+    <string name="settings_ai_api_key">API key</string>
+    <string name="settings_ai_load_models">Load models</string>
+    <string name="settings_ai_models">Models</string>
+    <string name="settings_ai_search_models">Search models</string>
+    <string name="settings_ai_select_all">Select all</string>
+    <string name="settings_ai_clear_selection">Clear</string>
+    <string name="settings_ai_remove_provider">Remove provider</string>
+    <string name="settings_ai_remove_provider_confirm">Remove “%1$s” and its saved key?</string>
+    <string name="settings_ai_insecure_warning">This Base URL uses unencrypted HTTP. The API key can be intercepted.</string>
+    <string name="settings_ai_no_models">No models loaded yet.</string>
+    <string name="settings_ai_models_loaded">Loaded %1$d models</string>
+    <string name="settings_ai_key_encrypted">Stored encrypted with Android Keystore.</string>
+    <string name="settings_ai_base_url_hint">https://api.example.com/v1</string>
+    <string name="settings_ai_name_hint">My provider</string>
+    <string name="settings_ai_selected_count">%1$d selected</string>
+    <string name="settings_ai_load_failed">Failed to load models: %1$s</string>
+    <string name="settings_ai_edit_provider">Edit provider</string>
+    <string name="settings_ai_save">Save</string>
+    <string name="settings_ai_cancel">Cancel</string>
 </resources>

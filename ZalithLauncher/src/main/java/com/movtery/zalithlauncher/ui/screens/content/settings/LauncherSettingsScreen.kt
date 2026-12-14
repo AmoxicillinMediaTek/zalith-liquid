@@ -70,6 +70,7 @@ import com.movtery.colorpicker.ColorPickerController
 import com.movtery.colorpicker.components.HueBarPicker
 import com.movtery.colorpicker.rememberColorPickerController
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.ai.AiProviderSettingsSection
 import com.movtery.zalithlauncher.contract.MediaPickerContract
 import com.movtery.zalithlauncher.coroutine.Task
 import com.movtery.zalithlauncher.coroutine.TaskSystem
@@ -439,6 +440,14 @@ fun LauncherSettingsScreen(
                         }
                     )
                 }
+            }
+
+            AnimatedItem { ctx ->
+                AiProviderSettingsSection(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .animated(ctx)
+                )
             }
         }
     }

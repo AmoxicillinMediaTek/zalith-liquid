@@ -66,6 +66,8 @@ private fun computeLauncherEventState(events: List<ClickEvent>): LauncherEventSt
     var switchMenu = false
     var mouseLeft = false
     var mouseMiddle = false
+    var mouseButton4 = false
+    var mouseButton5 = false
     var mouseRight = false
     var mouseScrollUp = false
     var mouseScrollUpSingle = false

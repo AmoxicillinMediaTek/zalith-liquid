@@ -2088,6 +2088,10 @@
     <string name="settings_control_physical_key_bind_ime_bound">Bound key: %s</string>
     <!-- Text in the Controls tab shown when no key is bound to the in-game keyboard -->
     <string name="settings_control_physical_key_bind_ime_un_bind">Not bound</string>
+    <!-- Switch title in the Controls settings tab to detect physical mouse side buttons -->
+    <string name="settings_control_mouse_side_button_title">Mouse Side Button Detection (Button 4 &amp; 5)</string>
+    <!-- Summary of the mouse side button detection switch in the Controls settings tab -->
+    <string name="settings_control_mouse_side_button_summary">Detect the side buttons of an external mouse (Back and Forward) and send them to the game as Mouse Button 4 and 5. They will no longer act as the Android Back button while playing.</string>
     <!-- Switch title in the Controls settings tab to control the game with a physical mouse -->
     <string name="settings_control_mouse_physical_mouse_mode_title">Physical Mouse</string>
     <!-- Summary of the physical mouse switch in the Controls settings tab -->

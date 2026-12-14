@@ -152,7 +152,7 @@ fun ControlSettingsScreen(
                     var operation by remember { mutableStateOf<PhysicalKeyOperation>(PhysicalKeyOperation.None) }
                     SettingsCard(
                         modifier = Modifier.fillMaxWidth(),
-                        position = CardPosition.Bottom,
+                        position = CardPosition.Middle,
                         onClick = { operation = PhysicalKeyOperation.Bind }
                     ) {
                         PhysicalKeyImeTrigger(
@@ -164,6 +164,14 @@ fun ControlSettingsScreen(
                             eventViewModel = eventViewModel
                         )
                     }
+
+                    SwitchSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Bottom,
+                        unit = ControlSettings.mouseSideButtonDetection,
+                        title = stringResource(R.string.settings_control_mouse_side_button_title),
+                        summary = stringResource(R.string.settings_control_mouse_side_button_summary)
+                    )
                 }
             }
 

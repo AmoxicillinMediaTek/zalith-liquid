@@ -39,6 +39,11 @@ object ControlSettings : SettingsRegistry() {
     val physicalKeyImeCode = intSetting("physicalKeyImeCode", null)
 
     /**
+     * 鼠标侧键检测（按键4/5）
+     */
+    val mouseSideButtonDetection = boolSetting("mouseSideButtonDetection", false)
+
+    /**
      * 隐藏虚拟鼠标
      */
     val hideMouse = boolSetting("hideMouse", false)

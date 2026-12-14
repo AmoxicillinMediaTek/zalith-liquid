@@ -985,6 +985,8 @@
     <string name="settings_control_physical_key_bind_ime_summary">點擊綁定按鍵，用於在遊戲內呼叫輸入法</string>
     <string name="settings_control_physical_key_bind_ime_bound">已綁定按鍵：%s</string>
     <string name="settings_control_physical_key_bind_ime_un_bind">未綁定</string>
+    <string name="settings_control_mouse_side_button_title">滑鼠側鍵偵測（按鍵4與5）</string>
+    <string name="settings_control_mouse_side_button_summary">偵測外接滑鼠的側鍵（後退和前進），並將其作為滑鼠按鍵 4 和 5 傳送給遊戲。遊戲進行時，它們將不再作為 Android 返回鍵使用。</string>
     <string name="settings_control_mouse_physical_mouse_mode_title">實體滑鼠控制</string>
     <string name="settings_control_mouse_physical_mouse_mode_summary">連接實體滑鼠時，是否停用虛擬滑鼠指標，直接使用系統滑鼠指標進行操控</string>
     <string name="settings_control_mouse_physical_mouse_warning">若您的裝置將實體滑鼠右鍵辨識為「返回」，或中鍵辨識為「回到桌面」，可進入系統設定 &gt; 開發人員選項，開啟「停用權限監控」，應能解決。</string>

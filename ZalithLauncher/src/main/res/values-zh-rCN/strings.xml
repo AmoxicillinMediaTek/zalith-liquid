@@ -1091,6 +1091,8 @@
     <string name="settings_control_physical_key_bind_ime_summary">点击绑定一个按键，用于在游戏内呼出输入法</string>
     <string name="settings_control_physical_key_bind_ime_bound">已绑定按键：%s</string>
     <string name="settings_control_physical_key_bind_ime_un_bind">未绑定</string>
+    <string name="settings_control_mouse_side_button_title">鼠标侧键检测（按键4和5）</string>
+    <string name="settings_control_mouse_side_button_summary">检测外接鼠标的侧键（后退和前进），并将其作为鼠标按键 4 和 5 发送给游戏。游戏进行时，它们将不再作为 Android 返回键使用。</string>
     <string name="settings_control_mouse_physical_mouse_mode_title">实体鼠标控制</string>
     <string name="settings_control_mouse_physical_mouse_mode_summary">连接实体鼠标时，是否禁用虚拟鼠标指针，直接使用系统鼠标指针进行操控</string>
     <string name="settings_control_mouse_physical_mouse_warning">若您的设备把实体鼠标右键识别为“返回”，或中键识别为“回到桌面”，可进入系统设置 &gt; 开发者选项，开启“禁用权限监控”，大概率能解决。</string>

@@ -52,6 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.movtery.zalithlauncher.bridge.CURSOR_DISABLED
 import com.movtery.zalithlauncher.bridge.CURSOR_ENABLED
 import com.movtery.zalithlauncher.game.sdl.SdlBridge
+import com.movtery.zalithlauncher.setting.ControlSettings
 import com.movtery.zalithlauncher.setting.enums.MouseControlMode
 import com.movtery.zalithlauncher.setting.enums.MouseTouchBlockMode
 import com.movtery.zalithlauncher.ui.components.FocusableBox
@@ -170,6 +171,14 @@ fun TouchpadLayout(
     val interactionSource = remember { MutableInteractionSource() }
 
     val composeFocusCount by SdlBridge.composeFocus.collectAsStateWithLifecycle()
+
+    //设置中途关闭时，立刻释放已经发送给游戏的侧键，避免按键卡住
+    val sideButtonDetection by ControlSettings.mouseSideButtonDetection.flow.collectAsStateWithLifecycle()
+    LaunchedEffect(sideButtonDetection) {
+        if (!sideButtonDetection) {
+            MouseSideButtons.releaseAll()
+        }
+    }
 
     //确保 pointerInput 中总是调用到最新的回调，避免闭包捕获旧值
     val currentOnTouch by rememberUpdatedState(onTouch)
@@ -530,6 +539,7 @@ private fun SimpleMouseCapture(
                 view.requestPointerCapture()
             }
         } else {
+            MouseSideButtons.releaseAll()
             view.releasePointerCapture()
         }
     }
@@ -550,6 +560,7 @@ private fun SimpleMouseCapture(
                 view.requestPointerCapture()
             } else if (!hasFocus) {
                 physicalButtons.reset()
+                MouseSideButtons.releaseAll()
             }
         }
         view.viewTreeObserver.addOnWindowFocusChangeListener(focusListener)
@@ -568,6 +579,14 @@ private fun SimpleMouseCapture(
 
             val pointerListener = View.OnCapturedPointerListener { _, event ->
                 val isTouchpad = event.isFromSource(InputDevice.SOURCE_TOUCHPAD)
+                //使用完整的按键状态驱动侧键跟踪，兼容没有 actionButton 的 DOWN/UP 事件
+                val sideButtonState = when (event.actionMasked) {
+                    MotionEvent.ACTION_BUTTON_PRESS -> event.buttonState or event.actionButton
+                    MotionEvent.ACTION_BUTTON_RELEASE -> event.buttonState and event.actionButton.inv()
+                    MotionEvent.ACTION_CANCEL -> 0
+                    else -> event.buttonState
+                }
+                MouseSideButtons.onButtonState(sideButtonState)
                 if (!isTouchpad) {
                     physicalButtons.onEvent(event.actionMasked, event.actionButton, event.buttonState)
                 }
@@ -709,6 +728,7 @@ private fun SimpleMouseCapture(
 
         onDispose {
             physicalButtons.reset()
+            MouseSideButtons.releaseAll()
             view.viewTreeObserver.removeOnWindowFocusChangeListener(focusListener)
             view.setOnCapturedPointerListener(null)
         }
@@ -750,8 +770,11 @@ internal class CapturedMouseButtons(private val onMouseButton: (Int, Boolean) ->
         dispatchButton(MotionEvent.BUTTON_PRIMARY)
         dispatchButton(MotionEvent.BUTTON_SECONDARY)
         dispatchButton(MotionEvent.BUTTON_TERTIARY)
-        dispatchButton(MotionEvent.BUTTON_BACK)
-        dispatchButton(MotionEvent.BUTTON_FORWARD)
+        //开启侧键检测时，侧键由 MouseSideButtons 统一转发，不再走普通鼠标按键通道
+        if (!MouseSideButtons.isEnabled) {
+            dispatchButton(MotionEvent.BUTTON_BACK)
+            dispatchButton(MotionEvent.BUTTON_FORWARD)
+        }
     }
 
     companion object {
@@ -884,6 +907,13 @@ private fun Modifier.mouseEventModifier(
     val currentOnMouseScroll by rememberUpdatedState(onMouseScroll)
     val currentOnMouseButton by rememberUpdatedState(onMouseButton)
 
+    //指针抓取切换时释放侧键，避免卡住
+    LaunchedEffect(currentDisabled) {
+        if (currentDisabled) {
+            MouseSideButtons.releaseAll()
+        }
+    }
+
     var lastButtons by remember(*inputChange) {
         //位掩码存储鼠标按键按下状态
         mutableIntStateOf(0)
@@ -902,9 +932,17 @@ private fun Modifier.mouseEventModifier(
             return@pointerInteropFilter false
         }
 
+        if (event.actionMasked == MotionEvent.ACTION_CANCEL) {
+            MouseSideButtons.releaseAll()
+        }
+
         currentOnMouse()
 
         val buttons = event.buttonState
+        //普通 MotionEvent 路径同样驱动侧键跟踪（触控笔没有侧键，避免覆盖鼠标状态）
+        if (isMouse) {
+            MouseSideButtons.onButtonState(buttons)
+        }
         val changed = lastButtons xor buttons
 
         fun dispatchButton(button: Int) {
@@ -917,8 +955,11 @@ private fun Modifier.mouseEventModifier(
         dispatchButton(MotionEvent.BUTTON_PRIMARY)
         dispatchButton(MotionEvent.BUTTON_SECONDARY)
         dispatchButton(MotionEvent.BUTTON_TERTIARY)
-        dispatchButton(MotionEvent.BUTTON_BACK)
-        dispatchButton(MotionEvent.BUTTON_FORWARD)
+        //开启侧键检测时，侧键由 MouseSideButtons 统一转发，不再走普通鼠标按键通道
+        if (!MouseSideButtons.isEnabled) {
+            dispatchButton(MotionEvent.BUTTON_BACK)
+            dispatchButton(MotionEvent.BUTTON_FORWARD)
+        }
         dispatchButton(MotionEvent.BUTTON_STYLUS_SECONDARY)
 
         lastButtons = buttons

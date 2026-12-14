@@ -137,6 +137,7 @@ import com.movtery.zalithlauncher.ui.control.input.HidableInputLayout
 import com.movtery.zalithlauncher.ui.control.input.InputMagnifier
 import com.movtery.zalithlauncher.ui.control.input.InputMagnifierState
 import com.movtery.zalithlauncher.ui.control.input.TextInputMode
+import com.movtery.zalithlauncher.ui.control.mouse.MouseSideButtons
 import com.movtery.zalithlauncher.ui.screens.EmptyLoadingScreen
 import com.movtery.zalithlauncher.ui.screens.game.elements.OpenFolderLayer
 import com.movtery.zalithlauncher.ui.screens.game.elements.OpenFolderOperation
@@ -768,6 +769,7 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
         cancelPendingSurfaceLaunch()
         nativeWindowFocused = 0
         nativeWindowHovered = 0
+        MouseSideButtons.releaseAll()
         vmViewModel.currentLayout?.session?.handler?.onPause()
         if (vmViewModel.currentLayout != null) {
             CallbackBridge.resetInputState()
@@ -783,6 +785,7 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
 
     override fun onStop() {
         super.onStop()
+        MouseSideButtons.releaseAll()
         musicPlayerViewModel.onBackground()
         nativeWindowHovered = 0
         applyNativeWindowState()
@@ -791,8 +794,11 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         nativeWindowFocused = if (hasFocus) 1 else 0
-        if (!hasFocus && vmViewModel.currentLayout != null) {
-            CallbackBridge.resetInputState()
+        if (!hasFocus) {
+            MouseSideButtons.releaseAll()
+            if (vmViewModel.currentLayout != null) {
+                CallbackBridge.resetInputState()
+            }
         }
         applyNativeWindowState()
     }
@@ -930,6 +936,7 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
 
     override fun onDestroy() {
         cancelPendingSurfaceLaunch()
+        MouseSideButtons.releaseAll()
         availableSurfaceTexture = null
         surfaceGeneration++
         getSystemService(DisplayManager::class.java)?.unregisterDisplayListener(displayListener)
@@ -953,6 +960,19 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
 
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        //鼠标侧键检测开启时，把鼠标的返回/前进按键转发为鼠标按键4/5，
+        //而不是继续作为 Android 返回键处理
+        if (ControlSettings.mouseSideButtonDetection.flow.value &&
+            vmViewModel.currentLayout != null &&
+            isMouseSideKeyEvent(event)
+        ) {
+            when (event.action) {
+                KeyEvent.ACTION_DOWN -> MouseSideButtons.onKeyEvent(event.keyCode, true)
+                KeyEvent.ACTION_UP -> MouseSideButtons.onKeyEvent(event.keyCode, false)
+            }
+            return true
+        }
+
         val layout = vmViewModel.currentLayout ?: return super.dispatchKeyEvent(event)
         if (musicPlayerViewModel.visible.value || !vmViewModel.keyHandle) {
             return super.dispatchKeyEvent(event)
@@ -1008,6 +1028,19 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
             return super.dispatchKeyEvent(event)
         }
         return true
+    }
+
+    /** 判断事件是否来自鼠标，且是侧键对应的返回/前进按键 */
+    private fun isMouseSideKeyEvent(event: KeyEvent): Boolean {
+        if (event.keyCode != KeyEvent.KEYCODE_BACK &&
+            event.keyCode != KeyEvent.KEYCODE_FORWARD
+        ) {
+            return false
+        }
+        event.device ?: return false
+        val source = event.source
+        return (source and InputDevice.SOURCE_MOUSE_RELATIVE) == InputDevice.SOURCE_MOUSE_RELATIVE ||
+            (source and InputDevice.SOURCE_MOUSE) == InputDevice.SOURCE_MOUSE
     }
 
     @Keep

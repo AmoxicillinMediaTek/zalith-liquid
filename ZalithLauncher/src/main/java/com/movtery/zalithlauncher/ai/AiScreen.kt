@@ -1197,13 +1197,13 @@ private fun PickerChip(
     }
 }
 
-@Composable
 private val SEARCH_TOOL_NAMES = setOf(
     AiToolRegistry.TOOL_SEARCH_MOD,
     AiToolRegistry.TOOL_SEARCH_SHADER,
     AiToolRegistry.TOOL_SEARCH_PACK
 )
 
+@Composable
 private fun groupedChats(
     chats: List<ChatIndexEntry>
 ): List<Pair<String, List<ChatIndexEntry>>> {

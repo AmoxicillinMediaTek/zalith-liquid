@@ -3118,7 +3118,7 @@
     <string name="ai_delete_chat_confirm">Delete this chat?</string>
     <string name="ai_empty_title">Ask about your instances</string>
     <string name="ai_empty_body">Check logs, find mods, compare loader versions, or update content. Configure a provider in Settings &gt; Launcher &gt; AI Providers.</string>
-    <string name="ai_open_settings">Open Settings</string>
+    <string name="ai_open_settings">Open settings</string>
     <string name="ai_composer_hint">Ask about your instances…</string>
     <string name="ai_send">Send</string>
     <string name="ai_stop">Stop</string>
@@ -3148,6 +3148,16 @@
     <string name="ai_tool_args">Arguments</string>
     <string name="ai_show_more">Show more</string>
     <string name="ai_show_less">Show less</string>
+    <string name="ai_configured_empty_title">No AI provider configured</string>
+    <string name="ai_configured_empty_body">Add a provider and pick at least one model in Settings &gt; Launcher &gt; AI Providers</string>
+    <string name="ai_add_provider_first">Add an AI provider first</string>
+    <string name="ai_continue_hint">Configure an AI provider to continue this chat.</string>
+    <string name="ai_toggle_history">Toggle chat history</string>
+    <string name="ai_search_open">Open</string>
+    <string name="ai_brand_modrinth">Modrinth</string>
+    <string name="ai_brand_curseforge">CurseForge</string>
+    <string name="ai_raw_result">Raw result</string>
+    <string name="ai_search_no_results">No results found.</string>
 
     <!-- AI provider settings -->
     <string name="settings_ai_providers">AI Providers</string>

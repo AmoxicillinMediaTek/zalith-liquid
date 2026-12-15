@@ -43,6 +43,9 @@ class CurseForgeSearchResult(
     @SerialName("pagination")
     private val pagination: CurseForgePagination
 ): PlatformSearchResult {
+    /** 与查询匹配的结果总数，供外部搜索工具复用。 */
+    val totalHits: Int get() = pagination.totalCount.toInt()
+
     override fun getAddonPage(classes: PlatformClasses): AddonPage {
         val mcmodData = data.mapNotNull { data0 ->
             if (!data0.isApproved()) return@mapNotNull null

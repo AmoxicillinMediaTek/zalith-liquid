@@ -30,6 +30,9 @@ object AiToolRegistry {
     const val TOOL_GET_LOGS = "get_logs"
     const val TOOL_LIST_LOADER_VERSIONS = "list_loader_versions"
     const val TOOL_CHECK_CONTENT_UPDATES = "check_content_updates"
+    const val TOOL_SEARCH_MOD = "search_mod"
+    const val TOOL_SEARCH_SHADER = "search_shader"
+    const val TOOL_SEARCH_PACK = "search_pack"
     const val TOOL_UPDATE_LOADER = "update_loader"
     const val TOOL_UPDATE_CONTENT = "update_content"
 
@@ -42,6 +45,9 @@ object AiToolRegistry {
         TOOL_GET_LOGS,
         TOOL_LIST_LOADER_VERSIONS,
         TOOL_CHECK_CONTENT_UPDATES,
+        TOOL_SEARCH_MOD,
+        TOOL_SEARCH_SHADER,
+        TOOL_SEARCH_PACK,
         TOOL_UPDATE_LOADER,
         TOOL_UPDATE_CONTENT
     )
@@ -102,6 +108,24 @@ object AiToolRegistry {
                 required = listOf("instance", "type")
             ))
             add(tool(
+                TOOL_SEARCH_MOD,
+                "Search Minecraft mods on Modrinth and/or CurseForge. Results include project ids and can be opened in the launcher to install. Pass instance when the user named a specific instance so results match its Minecraft version and loader.",
+                properties = searchProperties(includeLoader = true),
+                required = listOf("query")
+            ))
+            add(tool(
+                TOOL_SEARCH_SHADER,
+                "Search Minecraft shader packs on Modrinth and/or CurseForge. Results can be opened in the launcher to install. Shaders ignore loader filters.",
+                properties = searchProperties(includeLoader = false),
+                required = listOf("query")
+            ))
+            add(tool(
+                TOOL_SEARCH_PACK,
+                "Search Minecraft resource packs or modpacks on Modrinth and/or CurseForge. Results can be opened in the launcher to install. loader applies to modpacks only.",
+                properties = searchProperties(includeLoader = true, includePackType = true),
+                required = listOf("query")
+            ))
+            add(tool(
                 TOOL_UPDATE_LOADER,
                 "Update one loader of an instance to another version. This modifies files and requires user approval.",
                 properties = JsonObject().apply {
@@ -143,6 +167,25 @@ object AiToolRegistry {
                 addProperty("additionalProperties", false)
             })
         })
+    }
+
+    private fun searchProperties(
+        includeLoader: Boolean,
+        includePackType: Boolean = false
+    ): JsonObject = JsonObject().apply {
+        add("provider", enumProperty(listOf("modrinth", "curseforge", "all")))
+        add("query", stringProperty("Search text. Empty string browses popular items. Max 100 characters."))
+        add("instance", stringProperty("Optional instance id or exact display name; adds its Minecraft version and loader."))
+        add("minecraft_version", stringProperty("Optional Minecraft version override, e.g. 1.20.1."))
+        if (includeLoader) {
+            add("loader", enumProperty(listOf("fabric", "forge", "neoforge", "quilt")))
+        }
+        add("sort", enumProperty(listOf("relevance", "downloads", "updated", "newest")))
+        add("limit", integerProperty("Results per page, default 10, max 20."))
+        add("page", integerProperty("Page number, default 1."))
+        if (includePackType) {
+            add("pack_type", enumProperty(listOf("resourcepack", "modpack")))
+        }
     }
 
     private fun stringProperty(description: String): JsonObject = JsonObject().apply {

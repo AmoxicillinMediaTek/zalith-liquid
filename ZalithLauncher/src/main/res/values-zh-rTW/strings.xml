@@ -1560,6 +1560,16 @@
     <string name="ai_tool_args">參數</string>
     <string name="ai_show_more">展開</string>
     <string name="ai_show_less">收合</string>
+    <string name="ai_configured_empty_title">未設定 AI 服務商</string>
+    <string name="ai_configured_empty_body">請在「設定 &gt; 啟動器 &gt; AI 服務商」中新增服務商並至少選擇一個模型</string>
+    <string name="ai_add_provider_first">請先新增 AI 服務商</string>
+    <string name="ai_continue_hint">設定 AI 服務商後即可繼續此對話。</string>
+    <string name="ai_toggle_history">展開或收合對話歷史</string>
+    <string name="ai_search_open">開啟</string>
+    <string name="ai_brand_modrinth">Modrinth</string>
+    <string name="ai_brand_curseforge">CurseForge</string>
+    <string name="ai_raw_result">原始結果</string>
+    <string name="ai_search_no_results">沒有找到結果。</string>
 
     <!-- AI provider settings -->
     <string name="settings_ai_providers">AI 服務商</string>

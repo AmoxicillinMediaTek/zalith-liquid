@@ -136,6 +136,9 @@ object AiToolExecutor {
                 AiToolRegistry.TOOL_GET_LOGS -> getLogs(args)
                 AiToolRegistry.TOOL_LIST_LOADER_VERSIONS -> listLoaderVersions(args)
                 AiToolRegistry.TOOL_CHECK_CONTENT_UPDATES -> checkContentUpdates(args)
+                AiToolRegistry.TOOL_SEARCH_MOD -> AiSearchTools.search(AiSearchTools.Kind.MOD, args)
+                AiToolRegistry.TOOL_SEARCH_SHADER -> AiSearchTools.search(AiSearchTools.Kind.SHADER, args)
+                AiToolRegistry.TOOL_SEARCH_PACK -> AiSearchTools.search(AiSearchTools.Kind.PACK, args)
                 AiToolRegistry.TOOL_UPDATE_LOADER -> updateLoader(args, onProgress)
                 AiToolRegistry.TOOL_UPDATE_CONTENT -> updateContent(args, onProgress)
                 else -> errorJson("unknown_tool: $name")
@@ -173,7 +176,7 @@ object AiToolExecutor {
     private fun JsonObject.intOr(key: String, fallback: Int): Int =
         intOrNull(key)?.coerceAtLeast(0) ?: fallback
 
-    private suspend fun resolveVersion(raw: String): Version {
+    internal suspend fun resolveVersion(raw: String): Version {
         VersionsManager.refresh("[AI]")
         VersionsManager.waitForRefresh()
         val versions = VersionsManager.versions.value

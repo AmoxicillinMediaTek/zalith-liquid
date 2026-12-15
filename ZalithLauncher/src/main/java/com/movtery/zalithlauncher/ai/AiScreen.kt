@@ -18,9 +18,14 @@
 
 package com.movtery.zalithlauncher.ai
 
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -58,6 +63,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -69,6 +78,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.game.download.addon.platform.Platform
+import com.movtery.zalithlauncher.game.download.addon.platform.PlatformClasses
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.OwnOutlinedTextField
 import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
@@ -85,7 +96,9 @@ import java.time.ZoneId
 @Composable
 fun AiScreen(
     backStackViewModel: ScreenBackStackViewModel,
-    openSettings: () -> Unit
+    openSettings: () -> Unit,
+    openProject: (Platform, String, PlatformClasses, String?) -> Unit,
+    openLink: (String) -> Unit
 ) {
     val viewModel: ChatViewModel = viewModel()
     val context = LocalContext.current
@@ -98,11 +111,15 @@ fun AiScreen(
     val selectedModel by viewModel.selectedModel.collectAsStateWithLifecycle()
     val pendingApproval by viewModel.pendingApproval.collectAsStateWithLifecycle()
     val privacyAccepted by viewModel.privacyAccepted.collectAsStateWithLifecycle()
+    val configured by AiProviderStore.configured.collectAsStateWithLifecycle()
+    val sidebarOpen by viewModel.sidebarOpen.collectAsStateWithLifecycle()
+    val focusComposer by viewModel.focusComposer.collectAsStateWithLifecycle()
 
     var query by remember { mutableStateOf("") }
     var searchResults by remember { mutableStateOf<List<ChatIndexEntry>?>(null) }
     var renameTarget by remember { mutableStateOf<ChatIndexEntry?>(null) }
     var deleteTarget by remember { mutableStateOf<ChatIndexEntry?>(null) }
+    val focusRequester = remember { FocusRequester() }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -116,10 +133,7 @@ fun AiScreen(
     }
 
     DisposableEffect(Unit) {
-        onDispose {
-            viewModel.stop()
-            viewModel.persist()
-        }
+        onDispose { viewModel.onPageClosed() }
     }
 
     LaunchedEffect(query) {
@@ -131,48 +145,159 @@ fun AiScreen(
         }
     }
 
+    LaunchedEffect(focusComposer) {
+        if (configured && currentChat != null) {
+            runCatching { focusRequester.requestFocus() }
+        }
+    }
+
     BaseScreen(
         screenKey = NormalNavKey.Ai,
         currentKey = backStackViewModel.mainScreen.currentKey
     ) { isVisible ->
         if (!isVisible) return@BaseScreen
-        Row(modifier = Modifier.fillMaxSize()) {
-            ChatSidebar(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .weight(0.3f)
-                    .padding(start = 6.dp, top = 6.dp, bottom = 6.dp),
-                chats = chats,
-                searchResults = searchResults,
-                query = query,
-                onQueryChange = { query = it },
-                currentChatId = currentChat?.id,
-                onNewChat = { viewModel.newChat() },
-                onOpenChat = { viewModel.openChat(it) },
-                onRename = { renameTarget = it },
-                onDelete = { deleteTarget = it }
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val isWide = maxWidth >= 720.dp
+            val sidebarWidth by animateDpAsState(
+                if (sidebarOpen) maxWidth * 0.3f else 0.dp
             )
 
-            ChatPane(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .weight(0.7f)
-                    .padding(all = 6.dp),
-                chat = currentChat,
-                streaming = streaming,
-                providers = providers,
-                selectedProviderId = selectedProviderId,
-                selectedModel = selectedModel,
-                pendingApproval = pendingApproval,
-                onProviderSelected = { viewModel.selectProvider(it) },
-                onModelSelected = { viewModel.selectModel(it) },
-                onSend = { viewModel.send(it) },
-                onStop = { viewModel.stop() },
-                onRetry = { viewModel.retryLast() },
-                onApprove = { id, allow -> viewModel.approve(id, allow) },
-                onOpenSettings = openSettings,
-                onCopy = { text -> copyText(null, text, context, showToast = false) }
-            )
+            LaunchedEffect(isWide) { viewModel.onPageOpened(isWide) }
+            BackHandler(enabled = !isWide && sidebarOpen) {
+                viewModel.closeSidebar()
+            }
+
+            val draftVisible = configured && currentChat != null &&
+                    currentChat?.id.isNullOrBlank()
+            val draftSelected = currentChat != null && currentChat?.id.isNullOrBlank()
+
+            val onNewChat = {
+                if (!configured) {
+                    Toast.makeText(
+                        context,
+                        R.string.ai_add_provider_first,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    viewModel.newChat()
+                    if (!isWide) viewModel.closeSidebar()
+                }
+            }
+            val onOpenChat: (String) -> Unit = {
+                viewModel.openChat(it)
+                if (!isWide) viewModel.closeSidebar()
+            }
+            val onOpenDraft = {
+                viewModel.newChat()
+                if (!isWide) viewModel.closeSidebar()
+            }
+
+            if (isWide) {
+                Row(modifier = Modifier.fillMaxSize()) {
+                    if (sidebarWidth > 0.dp) {
+                        ChatSidebar(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .width(sidebarWidth)
+                                .padding(start = 6.dp, top = 6.dp, bottom = 6.dp),
+                            chats = chats,
+                            searchResults = searchResults,
+                            query = query,
+                            onQueryChange = { query = it },
+                            currentChatId = currentChat?.id?.takeIf { it.isNotBlank() },
+                            configured = configured,
+                            draftVisible = draftVisible,
+                            draftSelected = draftSelected,
+                            onNewChat = onNewChat,
+                            onOpenDraft = onOpenDraft,
+                            onOpenChat = onOpenChat,
+                            onRename = { renameTarget = it },
+                            onDelete = { deleteTarget = it }
+                        )
+                    }
+                    ChatPane(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .weight(1f)
+                            .padding(all = 6.dp),
+                        chat = currentChat,
+                        configured = configured,
+                        streaming = streaming,
+                        providers = providers,
+                        selectedProviderId = selectedProviderId,
+                        selectedModel = selectedModel,
+                        pendingApproval = pendingApproval,
+                        focusRequester = focusRequester,
+                        onToggleSidebar = { viewModel.toggleSidebar() },
+                        onProviderSelected = { viewModel.selectProvider(it) },
+                        onModelSelected = { viewModel.selectModel(it) },
+                        onSend = { viewModel.send(it) },
+                        onStop = { viewModel.stop() },
+                        onRetry = { viewModel.retryLast() },
+                        onApprove = { id, allow -> viewModel.approve(id, allow) },
+                        onOpenSettings = openSettings,
+                        onOpenProject = openProject,
+                        onOpenLink = openLink,
+                        onCopy = { text -> copyText(null, text, context, showToast = false) }
+                    )
+                }
+            } else {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    ChatPane(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(all = 6.dp),
+                        chat = currentChat,
+                        configured = configured,
+                        streaming = streaming,
+                        providers = providers,
+                        selectedProviderId = selectedProviderId,
+                        selectedModel = selectedModel,
+                        pendingApproval = pendingApproval,
+                        focusRequester = focusRequester,
+                        onToggleSidebar = { viewModel.toggleSidebar() },
+                        onProviderSelected = { viewModel.selectProvider(it) },
+                        onModelSelected = { viewModel.selectModel(it) },
+                        onSend = { viewModel.send(it) },
+                        onStop = { viewModel.stop() },
+                        onRetry = { viewModel.retryLast() },
+                        onApprove = { id, allow -> viewModel.approve(id, allow) },
+                        onOpenSettings = openSettings,
+                        onOpenProject = openProject,
+                        onOpenLink = openLink,
+                        onCopy = { text -> copyText(null, text, context, showToast = false) }
+                    )
+
+                    if (sidebarWidth > 0.dp) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color.Black.copy(alpha = 0.32f))
+                                .clickable { viewModel.closeSidebar() }
+                        )
+                        ChatSidebar(
+                            modifier = Modifier
+                                .align(Alignment.CenterStart)
+                                .fillMaxHeight()
+                                .width(sidebarWidth)
+                                .padding(all = 6.dp),
+                            chats = chats,
+                            searchResults = searchResults,
+                            query = query,
+                            onQueryChange = { query = it },
+                            currentChatId = currentChat?.id?.takeIf { it.isNotBlank() },
+                            configured = configured,
+                            draftVisible = draftVisible,
+                            draftSelected = draftSelected,
+                            onNewChat = onNewChat,
+                            onOpenDraft = onOpenDraft,
+                            onOpenChat = onOpenChat,
+                            onRename = { renameTarget = it },
+                            onDelete = { deleteTarget = it }
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -221,7 +346,11 @@ private fun ChatSidebar(
     query: String,
     onQueryChange: (String) -> Unit,
     currentChatId: String?,
+    configured: Boolean,
+    draftVisible: Boolean,
+    draftSelected: Boolean,
     onNewChat: () -> Unit,
+    onOpenDraft: () -> Unit,
     onOpenChat: (String) -> Unit,
     onRename: (ChatIndexEntry) -> Unit,
     onDelete: (ChatIndexEntry) -> Unit
@@ -247,12 +376,24 @@ private fun ChatSidebar(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f)
             )
-            IconButton(onClick = onNewChat) {
+            IconButton(
+                modifier = Modifier.alpha(if (configured) 1f else 0.4f),
+                enabled = configured,
+                onClick = onNewChat
+            ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_add),
                     contentDescription = stringResource(R.string.ai_new_chat)
                 )
             }
+        }
+
+        if (!configured) {
+            Text(
+                text = stringResource(R.string.ai_add_provider_first),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
 
         OwnOutlinedTextField(
@@ -279,36 +420,70 @@ private fun ChatSidebar(
                         onDelete = { onDelete(entry) }
                     )
                 }
-            } else if (chats.isEmpty()) {
-                item {
-                    Text(
-                        text = stringResource(R.string.ai_no_chats),
-                        style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier.padding(all = 8.dp)
-                    )
-                }
             } else {
-                grouped.forEach { (label, entries) ->
-                    item(key = "header_$label") {
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 6.dp, bottom = 2.dp)
+                if (draftVisible) {
+                    item(key = "draft_chat") {
+                        DraftChatRow(
+                            selected = draftSelected,
+                            onClick = onOpenDraft
                         )
                     }
-                    items(entries, key = { it.id }) { entry ->
-                        ChatRow(
-                            entry = entry,
-                            selected = entry.id == currentChatId,
-                            onClick = { onOpenChat(entry.id) },
-                            onRename = { onRename(entry) },
-                            onDelete = { onDelete(entry) }
-                        )
+                }
+                if (chats.isEmpty()) {
+                    if (!draftVisible) {
+                        item {
+                            Text(
+                                text = stringResource(R.string.ai_no_chats),
+                                style = MaterialTheme.typography.labelMedium,
+                                modifier = Modifier.padding(all = 8.dp)
+                            )
+                        }
+                    }
+                } else {
+                    grouped.forEach { (label, entries) ->
+                        item(key = "header_$label") {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(top = 6.dp, bottom = 2.dp)
+                            )
+                        }
+                        items(entries, key = { it.id }) { entry ->
+                            ChatRow(
+                                entry = entry,
+                                selected = entry.id == currentChatId,
+                                onClick = { onOpenChat(entry.id) },
+                                onRename = { onRename(entry) },
+                                onDelete = { onDelete(entry) }
+                            )
+                        }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun DraftChatRow(
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(12.dp),
+        color = if (selected) MaterialTheme.colorScheme.secondaryContainer
+        else MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.35f)
+    ) {
+        Text(
+            text = stringResource(R.string.ai_new_chat),
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 1,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
+        )
     }
 }
 
@@ -378,11 +553,14 @@ private fun ChatRow(
 private fun ChatPane(
     modifier: Modifier = Modifier,
     chat: ChatData?,
+    configured: Boolean,
     streaming: Boolean,
     providers: List<AiProvider>,
     selectedProviderId: String?,
     selectedModel: String,
     pendingApproval: PendingApproval?,
+    focusRequester: FocusRequester,
+    onToggleSidebar: () -> Unit,
     onProviderSelected: (String) -> Unit,
     onModelSelected: (String) -> Unit,
     onSend: (String) -> Unit,
@@ -390,11 +568,25 @@ private fun ChatPane(
     onRetry: () -> Unit,
     onApprove: (String, Boolean) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenProject: (Platform, String, PlatformClasses, String?) -> Unit,
+    onOpenLink: (String) -> Unit,
     onCopy: (String) -> Unit
 ) {
     Column(modifier = modifier.fillMaxSize()) {
-        if (chat == null || (chat.messages.isEmpty() && providers.isEmpty())) {
-            EmptyState(onOpenSettings = onOpenSettings)
+        ChatHeader(
+            title = when {
+                chat == null -> stringResource(R.string.ai_assistant)
+                chat.id.isBlank() -> stringResource(R.string.ai_new_chat)
+                chat.title.isNotBlank() -> chat.title
+                else -> stringResource(R.string.ai_new_chat)
+            },
+            onToggleSidebar = onToggleSidebar
+        )
+
+        if (chat == null) {
+            if (!configured) {
+                NoProviderEmptyState(onOpenSettings = onOpenSettings)
+            }
             return@Column
         }
 
@@ -424,7 +616,13 @@ private fun ChatPane(
             items(messages, key = { it.id }) { message ->
                 when (message.role) {
                     "user" -> UserMessage(message)
-                    "tool" -> ToolMessage(message, pendingApproval, onApprove)
+                    "tool" -> ToolMessage(
+                        message = message,
+                        pendingApproval = pendingApproval,
+                        onApprove = onApprove,
+                        onOpenProject = onOpenProject,
+                        onOpenLink = onOpenLink
+                    )
                     else -> AssistantMessage(
                         message = message,
                         isStreaming = streaming && message.id == messages.lastOrNull()?.id,
@@ -441,11 +639,22 @@ private fun ChatPane(
             }
         }
 
+        if (!configured) {
+            Text(
+                text = stringResource(R.string.ai_continue_hint),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+        }
+
         Composer(
+            configured = configured,
             streaming = streaming,
             providers = providers,
             selectedProviderId = selectedProviderId,
             selectedModel = selectedModel,
+            focusRequester = focusRequester,
             onProviderSelected = onProviderSelected,
             onModelSelected = onModelSelected,
             onSend = onSend,
@@ -455,7 +664,38 @@ private fun ChatPane(
 }
 
 @Composable
-private fun EmptyState(onOpenSettings: () -> Unit) {
+private fun ChatHeader(
+    title: String,
+    onToggleSidebar: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 2.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        IconButton(
+            modifier = Modifier.size(48.dp),
+            onClick = onToggleSidebar
+        ) {
+            Icon(
+                modifier = Modifier.size(24.dp),
+                painter = painterResource(R.drawable.ic_ai_menu),
+                contentDescription = stringResource(R.string.ai_toggle_history)
+            )
+        }
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+@Composable
+private fun NoProviderEmptyState(onOpenSettings: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -469,18 +709,18 @@ private fun EmptyState(onOpenSettings: () -> Unit) {
         )
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            text = stringResource(R.string.ai_empty_title),
+            text = stringResource(R.string.ai_configured_empty_title),
             style = MaterialTheme.typography.titleMedium
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = stringResource(R.string.ai_empty_body),
+            text = stringResource(R.string.ai_configured_empty_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 24.dp)
         )
         Spacer(modifier = Modifier.height(16.dp))
-        Button(onClick = onOpenSettings) {
+        LiquidButton(onClick = onOpenSettings) {
             Text(stringResource(R.string.ai_open_settings))
         }
     }
@@ -629,11 +869,19 @@ private fun ReasoningPanel(message: ChatMessage, isStreaming: Boolean) {
 private fun ToolMessage(
     message: ChatMessage,
     pendingApproval: PendingApproval?,
-    onApprove: (String, Boolean) -> Unit
+    onApprove: (String, Boolean) -> Unit,
+    onOpenProject: (Platform, String, PlatformClasses, String?) -> Unit,
+    onOpenLink: (String) -> Unit
 ) {
     val status = message.toolStatus ?: "running"
     val showActions = status == "pending" && pendingApproval != null &&
             pendingApproval.toolName == message.toolName
+    val searchPayload = remember(message.id, message.toolResult) {
+        val name = message.toolName
+        if (name != null && name in SEARCH_TOOL_NAMES) {
+            parseSearchPayload(message.toolResult.orEmpty())
+        } else null
+    }
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -698,6 +946,15 @@ private fun ToolMessage(
                 }
             }
 
+            searchPayload?.let { payload ->
+                HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp))
+                SearchResultsCard(
+                    payload = payload,
+                    onOpenProject = onOpenProject,
+                    onOpenLink = onOpenLink
+                )
+            }
+
             message.toolResult?.takeIf { it.isNotBlank() }?.let { result ->
                 var expanded by remember(message.id) { mutableStateOf(false) }
                 HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp))
@@ -706,7 +963,10 @@ private fun ToolMessage(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = stringResource(R.string.ai_result),
+                        text = stringResource(
+                            if (searchPayload != null) R.string.ai_raw_result
+                            else R.string.ai_result
+                        ),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f)
@@ -789,10 +1049,12 @@ private fun ApprovalCard(
 
 @Composable
 private fun Composer(
+    configured: Boolean,
     streaming: Boolean,
     providers: List<AiProvider>,
     selectedProviderId: String?,
     selectedModel: String,
+    focusRequester: FocusRequester,
     onProviderSelected: (String) -> Unit,
     onModelSelected: (String) -> Unit,
     onSend: (String) -> Unit,
@@ -806,47 +1068,49 @@ private fun Composer(
             .padding(top = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            val provider = providers.firstOrNull { it.id == selectedProviderId }
-            PickerChip(
-                label = provider?.name ?: stringResource(R.string.ai_no_provider),
-                modifier = Modifier.weight(1f)
+        if (configured) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                if (providers.isEmpty()) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.ai_no_provider)) },
-                        onClick = {}
-                    )
-                } else {
-                    providers.forEach { item ->
+                val provider = providers.firstOrNull { it.id == selectedProviderId }
+                PickerChip(
+                    label = provider?.name ?: stringResource(R.string.ai_no_provider),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    if (providers.isEmpty()) {
                         DropdownMenuItem(
-                            text = { Text(item.name.ifBlank { item.baseUrl }) },
-                            onClick = { onProviderSelected(item.id) }
+                            text = { Text(stringResource(R.string.ai_no_provider)) },
+                            onClick = {}
                         )
+                    } else {
+                        providers.forEach { item ->
+                            DropdownMenuItem(
+                                text = { Text(item.name.ifBlank { item.baseUrl }) },
+                                onClick = { onProviderSelected(item.id) }
+                            )
+                        }
                     }
                 }
-            }
 
-            val models = provider?.selectableModels().orEmpty()
-            PickerChip(
-                label = selectedModel.ifBlank { stringResource(R.string.ai_no_model) },
-                modifier = Modifier.weight(1f)
-            ) {
-                if (models.isEmpty()) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.ai_no_model)) },
-                        onClick = {}
-                    )
-                } else {
-                    models.forEach { model ->
+                val models = provider?.selectableModels().orEmpty()
+                PickerChip(
+                    label = selectedModel.ifBlank { stringResource(R.string.ai_no_model) },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    if (models.isEmpty()) {
                         DropdownMenuItem(
-                            text = { Text(model) },
-                            onClick = { onModelSelected(model) }
+                            text = { Text(stringResource(R.string.ai_no_model)) },
+                            onClick = {}
                         )
+                    } else {
+                        models.forEach { model ->
+                            DropdownMenuItem(
+                                text = { Text(model) },
+                                onClick = { onModelSelected(model) }
+                            )
+                        }
                     }
                 }
             }
@@ -860,7 +1124,10 @@ private fun Composer(
             OwnOutlinedTextField(
                 value = text,
                 onValueChange = { text = it },
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .focusRequester(focusRequester),
+                enabled = configured,
                 placeholder = { Text(stringResource(R.string.ai_composer_hint)) },
                 maxLines = 5,
                 minLines = 1
@@ -874,7 +1141,7 @@ private fun Composer(
                         text = ""
                     }
                 },
-                enabled = streaming || text.isNotBlank()
+                enabled = configured && (streaming || text.isNotBlank())
             ) {
                 Icon(
                     modifier = Modifier.size(20.dp),
@@ -931,6 +1198,12 @@ private fun PickerChip(
 }
 
 @Composable
+private val SEARCH_TOOL_NAMES = setOf(
+    AiToolRegistry.TOOL_SEARCH_MOD,
+    AiToolRegistry.TOOL_SEARCH_SHADER,
+    AiToolRegistry.TOOL_SEARCH_PACK
+)
+
 private fun groupedChats(
     chats: List<ChatIndexEntry>
 ): List<Pair<String, List<ChatIndexEntry>>> {

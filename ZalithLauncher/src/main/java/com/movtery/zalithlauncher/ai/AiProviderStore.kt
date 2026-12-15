@@ -20,6 +20,9 @@ package com.movtery.zalithlauncher.ai
 
 import com.movtery.zalithlauncher.path.GLOBAL_JSON
 import com.movtery.zalithlauncher.setting.LauncherSettings
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
@@ -55,15 +58,25 @@ data class AiProvider(
  * AI 服务商设置的持久化。底层复用 LauncherSettings 的字符串设置。
  */
 object AiProviderStore {
+    private val _configured = MutableStateFlow(false)
+
+    /** 是否至少有一个可用服务商与模型，供 AI 页面实时响应。 */
+    val configured: StateFlow<Boolean> = _configured.asStateFlow()
+
     @Synchronized
     fun load(): List<AiProvider> {
         val raw = runCatching { LauncherSettings.aiProvidersJson.getValue() }.getOrDefault("[]")
-        return runCatching {
+        val providers = runCatching {
             GLOBAL_JSON.decodeFromString<List<AiProvider>>(raw)
         }.getOrDefault(emptyList()).map { provider ->
             provider.copy(baseUrl = AiUrl.normalizeBase(provider.baseUrl))
         }
+        _configured.value = AiConfig.isConfigured(providers)
+        return providers
     }
+
+    /** 从设置中重新读取并同步 [configured]。 */
+    fun refresh(): List<AiProvider> = load()
 
     @Synchronized
     fun save(providers: List<AiProvider>) {
@@ -73,6 +86,7 @@ object AiProviderStore {
         runCatching {
             LauncherSettings.aiProvidersJson.save(GLOBAL_JSON.encodeToString(sanitized))
         }
+        _configured.value = AiConfig.isConfigured(sanitized)
     }
 
     @Synchronized

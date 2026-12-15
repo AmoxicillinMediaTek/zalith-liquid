@@ -34,6 +34,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -78,9 +79,19 @@ class ChatViewModel : ViewModel() {
     private val _privacyAccepted = MutableStateFlow(false)
     val privacyAccepted: StateFlow<Boolean> = _privacyAccepted.asStateFlow()
 
+    private val _sidebarOpen = MutableStateFlow(false)
+    val sidebarOpen: StateFlow<Boolean> = _sidebarOpen.asStateFlow()
+
+    private val _focusComposer = MutableStateFlow(0L)
+    val focusComposer: StateFlow<Long> = _focusComposer.asStateFlow()
+
     private var sendJob: Job? = null
     private var generation = 0
     private var lastUiTick = 0L
+    @Volatile private var pageVisible = false
+    private var initialOpenHandled = false
+    private var sidebarInitialized = false
+    private var lastConfigured = false
 
     private val approvalDeferred = ConcurrentHashMap<String, CompletableDeferred<Boolean>>()
     private val textProtocolModels = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
@@ -89,30 +100,125 @@ class ChatViewModel : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             _chats.value = ChatRepository.loadIndex()
         }
+        viewModelScope.launch(Dispatchers.IO) {
+            AiProviderStore.configured.collect { configured ->
+                val becameConfigured = !lastConfigured && configured
+                lastConfigured = configured
+                if (!configured) {
+                    val chat = _currentChat.value
+                    if (chat != null && chat.id.isBlank() && chat.messages.isEmpty() &&
+                        !_isStreaming.value
+                    ) {
+                        _currentChat.value = null
+                    }
+                } else if (pageVisible && becameConfigured) {
+                    reloadProviders {
+                        if (AiProviderStore.configured.value) {
+                            createDraft(focus = true)
+                        }
+                    }
+                }
+            }
+        }
         reloadProviders()
     }
 
-    fun reloadProviders() {
+    fun onPageOpened(isWide: Boolean) {
+        initSidebar(isWide)
+        pageVisible = true
+        if (initialOpenHandled) return
+        initialOpenHandled = true
+        reloadProviders {
+            if (AiProviderStore.configured.value) {
+                createDraft(focus = true)
+            } else {
+                _currentChat.value = null
+            }
+        }
+    }
+
+    fun onPageClosed() {
+        pageVisible = false
+        stop()
+        persist()
+    }
+
+    private fun initSidebar(isWide: Boolean) {
+        if (sidebarInitialized) return
+        sidebarInitialized = true
+        _sidebarOpen.value = isWide
+    }
+
+    fun toggleSidebar() {
+        _sidebarOpen.update { !it }
+    }
+
+    fun closeSidebar() {
+        _sidebarOpen.value = false
+    }
+
+    fun reloadProviders(onLoaded: (() -> Unit)? = null) {
         viewModelScope.launch(Dispatchers.IO) {
             val providers = AiProviderStore.load()
-            _providers.value = providers
-            val currentId = _selectedProviderId.value
-            val provider = providers.firstOrNull { it.id == currentId } ?: providers.firstOrNull()
-            _selectedProviderId.value = provider?.id
-            val models = provider?.selectableModels().orEmpty()
-            _selectedModel.value = _selectedModel.value.takeIf { it in models }
-                ?: models.firstOrNull().orEmpty()
-            _privacyAccepted.value = AiProviderStore.privacyAccepted()
+            applyProviders(providers)
+            onLoaded?.invoke()
         }
+    }
+
+    private fun applyProviders(providers: List<AiProvider>) {
+        _providers.value = providers
+        val currentId = _selectedProviderId.value
+        val provider = providers.firstOrNull { it.id == currentId } ?: providers.firstOrNull()
+        _selectedProviderId.value = provider?.id
+        val model = resolveModel(provider, _selectedModel.value)
+        _selectedModel.value = model
+        _currentChat.update { chat ->
+            if (chat != null && chat.id.isNotBlank()) {
+                val chatModel = resolveModel(provider, chat.model)
+                if (chatModel != chat.model) chat.copy(model = chatModel) else chat
+            } else chat
+        }
+        _privacyAccepted.value = AiProviderStore.privacyAccepted()
+    }
+
+    private fun resolveModel(provider: AiProvider?, preferred: String): String {
+        val models = provider?.selectableModels().orEmpty()
+        return when {
+            preferred.isNotBlank() && preferred in models -> preferred
+            _selectedModel.value.isNotBlank() && _selectedModel.value in models -> _selectedModel.value
+            models.isNotEmpty() -> models.first()
+            else -> ""
+        }
+    }
+
+    private fun createDraft(focus: Boolean) {
+        if (!AiProviderStore.configured.value) return
+        val existing = _currentChat.value
+        if (existing != null && existing.id.isBlank() && existing.messages.isEmpty()) {
+            if (focus) _focusComposer.update { it + 1 }
+            return
+        }
+        val provider = currentProvider()
+        val model = resolveModel(provider, _selectedModel.value)
+        _selectedModel.value = model
+        _currentChat.value = ChatData(
+            id = "",
+            title = "",
+            createdAt = System.currentTimeMillis(),
+            updatedAt = System.currentTimeMillis(),
+            providerId = provider?.id.orEmpty(),
+            model = model
+        )
+        if (focus) _focusComposer.update { it + 1 }
     }
 
     fun selectProvider(id: String) {
         val provider = _providers.value.firstOrNull { it.id == id } ?: return
         _selectedProviderId.value = provider.id
-        val models = provider.selectableModels()
-        _selectedModel.value = models.firstOrNull().orEmpty()
+        val model = resolveModel(provider, _selectedModel.value)
+        _selectedModel.value = model
         _currentChat.update { chat ->
-            chat?.copy(providerId = provider.id, model = _selectedModel.value)
+            chat?.copy(providerId = provider.id, model = model)
         }
     }
 
@@ -129,33 +235,28 @@ class ChatViewModel : ViewModel() {
     }
 
     fun newChat() {
+        if (!AiProviderStore.configured.value) return
         if (_isStreaming.value) stop()
-        val provider = currentProvider()
-        val chat = ChatData(
-            id = ChatRepository.newId(),
-            title = "",
-            createdAt = System.currentTimeMillis(),
-            updatedAt = System.currentTimeMillis(),
-            providerId = provider?.id.orEmpty(),
-            model = _selectedModel.value
-        )
-        _currentChat.value = chat
-        saveDetached(chat)
+        val existing = _currentChat.value
+        if (existing != null && existing.id.isBlank() && existing.messages.isEmpty()) {
+            _focusComposer.update { it + 1 }
+            return
+        }
+        createDraft(focus = true)
     }
 
     fun openChat(id: String) {
         if (_isStreaming.value) stop()
         viewModelScope.launch(Dispatchers.IO) {
             val chat = ChatRepository.loadChat(id) ?: return@launch
-            _currentChat.value = chat
             val provider = _providers.value.firstOrNull { it.id == chat.providerId }
                 ?: currentProvider()
+            val model = resolveModel(provider, chat.model)
+            _currentChat.value = chat.copy(model = model)
             if (provider != null) {
                 _selectedProviderId.value = provider.id
-                val models = provider.selectableModels()
-                _selectedModel.value = chat.model.takeIf { it in models }
-                    ?: models.firstOrNull().orEmpty()
             }
+            _selectedModel.value = model
         }
     }
 
@@ -173,32 +274,50 @@ class ChatViewModel : ViewModel() {
 
     fun deleteChat(id: String) {
         if (_currentChat.value?.id == id && _isStreaming.value) stop()
+        if (id.isBlank()) {
+            if (_currentChat.value?.id.isNullOrBlank()) {
+                _currentChat.value = null
+                if (AiProviderStore.configured.value) createDraft(focus = true)
+            }
+            return
+        }
         viewModelScope.launch(Dispatchers.IO) {
             ChatRepository.deleteChat(id)
             _chats.value = ChatRepository.loadIndex()
-            _currentChat.update { chat -> if (chat?.id == id) null else chat }
+            var deletedCurrent = false
+            _currentChat.update { chat ->
+                if (chat?.id == id) {
+                    deletedCurrent = true
+                    null
+                } else chat
+            }
+            if (deletedCurrent && AiProviderStore.configured.value) {
+                createDraft(focus = true)
+            }
         }
     }
 
     fun send(text: String) {
         val trimmed = text.trim()
         if (trimmed.isEmpty() || _isStreaming.value) return
+        if (!AiProviderStore.configured.value) return
 
         val provider = currentProvider()
-        if (provider == null || !provider.hasKey) {
+        if (provider == null) {
             appendStandaloneError("No AI provider configured. Open Settings > Launcher > AI Providers.")
             return
         }
-        val model = _selectedModel.value
+        val model = resolveModel(provider, _selectedModel.value)
         if (model.isBlank()) {
             appendStandaloneError("No model selected. Load models in Settings > Launcher > AI Providers.")
             return
         }
+        _selectedModel.value = model
 
         var chat = _currentChat.value
         if (chat == null) {
             chat = ChatData(
-                id = ChatRepository.newId(),
+                id = "",
                 title = "",
                 createdAt = System.currentTimeMillis(),
                 updatedAt = System.currentTimeMillis(),
@@ -206,6 +325,7 @@ class ChatViewModel : ViewModel() {
                 model = model
             )
         }
+        val chatId = chat.id.ifBlank { ChatRepository.newId() }
         val title = chat.title.ifBlank { firstLineTitle(trimmed) }
         val userMessage = ChatMessage(
             id = ChatRepository.newId(),
@@ -214,6 +334,7 @@ class ChatViewModel : ViewModel() {
             createdAt = System.currentTimeMillis()
         )
         val updated = chat.copy(
+            id = chatId,
             title = title,
             providerId = provider.id,
             model = model,
@@ -231,15 +352,16 @@ class ChatViewModel : ViewModel() {
         val lastUserIndex = chat.messages.indexOfLast { it.role == "user" }
         if (lastUserIndex < 0) return
         val provider = currentProvider()
-        if (provider == null || !provider.hasKey) {
+        if (provider == null) {
             appendStandaloneError("No AI provider configured. Open Settings > Launcher > AI Providers.")
             return
         }
-        val model = _selectedModel.value.ifBlank { chat.model }
+        val model = resolveModel(provider, _selectedModel.value.ifBlank { chat.model })
         if (model.isBlank()) {
             appendStandaloneError("No model selected. Load models in Settings > Launcher > AI Providers.")
             return
         }
+        _selectedModel.value = model
         val trimmed = chat.messages.subList(0, lastUserIndex + 1).toList()
         _currentChat.value = chat.copy(messages = trimmed, model = model)
         launchChatLoop(chat.id, provider, model)
@@ -297,7 +419,7 @@ class ChatViewModel : ViewModel() {
         val chat = _currentChat.value
         if (chat == null) {
             val created = ChatData(
-                id = ChatRepository.newId(),
+                id = "",
                 createdAt = System.currentTimeMillis(),
                 updatedAt = System.currentTimeMillis(),
                 providerId = _selectedProviderId.value.orEmpty(),
@@ -710,6 +832,11 @@ class ChatViewModel : ViewModel() {
         val base = """
             You are the built-in AI assistant of Zalith Launcher 2, an Android Minecraft Java launcher.
             Help with installed instances, mods, resource packs, shaders, loaders, logs and launcher settings.
+            You can search Modrinth and CurseForge with search_mod, search_shader and search_pack.
+            When the user talks about a specific instance, pass its name as the instance argument so results match its Minecraft version and loader.
+            Prefer provider "all" unless the user names a provider.
+            Present a short ranked summary of search results, not a dump. Say that the user can tap a result to open it in the launcher and install it with the normal install UI.
+            Never claim that you installed anything, and never invent projects that are not present in the tool results.
             Be concise and practical. Answer in the user's language.
             When the user asks about their instances, logs or files, call the provided tools first.
             Never invent instance names, versions, log lines or file contents.

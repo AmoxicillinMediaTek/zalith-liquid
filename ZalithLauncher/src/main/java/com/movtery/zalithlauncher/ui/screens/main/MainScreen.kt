@@ -103,6 +103,8 @@ import com.movtery.zalithlauncher.ui.screens.content.LauncherScreen
 import com.movtery.zalithlauncher.ui.screens.content.LicenseScreen
 import com.movtery.zalithlauncher.ui.screens.content.LogViewScreen
 import com.movtery.zalithlauncher.ai.AiScreen
+import com.movtery.zalithlauncher.game.download.addon.platform.Platform
+import com.movtery.zalithlauncher.game.download.addon.platform.PlatformClasses
 import com.movtery.zalithlauncher.ui.screens.content.MultiplayerScreen
 import com.movtery.zalithlauncher.ui.screens.content.SettingsScreen
 import com.movtery.zalithlauncher.ui.screens.content.VersionExportScreen
@@ -677,6 +679,15 @@ private fun NavigationUI(
                                 removes = screenBackStackModel.clearBeforeNavKeys,
                                 screenKey = screenBackStackModel.settingsScreen
                             )
+                        },
+                        openProject = { platform, projectId, classes, _ ->
+                            screenBackStackModel.mainScreen.removeAndNavigateTo(
+                                NestedNavKey.AddonInfo::class,
+                                NestedNavKey.AddonInfo(platform, projectId, classes)
+                            )
+                        },
+                        openLink = { url ->
+                            eventViewModel.sendEvent(EventViewModel.Event.OpenLink(url))
                         }
                     )
                 }

@@ -18,11 +18,13 @@
 
 package com.movtery.zalithlauncher.ai
 
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
+import com.movtery.zalithlauncher.path.GLOBAL_JSON
 import com.movtery.zalithlauncher.path.PathManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -31,6 +33,7 @@ import java.util.UUID
 /**
  * 一次工具调用（用于持久化与请求重放）。
  */
+@Serializable
 data class StoredToolCall(
     val id: String = "",
     val name: String = "",
@@ -43,6 +46,7 @@ data class StoredToolCall(
  * [role] 取值：`user` / `assistant` / `tool`。
  * 工具消息使用 [toolName]、[toolArgs]、[toolStatus]、[toolResult] 展示为卡片。
  */
+@Serializable
 data class ChatMessage(
     val id: String = "",
     val role: String = "assistant",
@@ -61,6 +65,7 @@ data class ChatMessage(
     val toolCalls: List<StoredToolCall> = emptyList()
 )
 
+@Serializable
 data class ChatData(
     val id: String = "",
     val title: String = "",
@@ -71,6 +76,7 @@ data class ChatData(
     val messages: List<ChatMessage> = emptyList()
 )
 
+@Serializable
 data class ChatIndexEntry(
     val id: String = "",
     val title: String = "",
@@ -81,11 +87,11 @@ data class ChatIndexEntry(
 
 /**
  * 聊天的本地存储。一次聊天一个 JSON 文件，另有一个原子写入的索引文件。
+ *
+ * 使用 kotlinx.serialization 而不是 Gson 反射，避免 R8 混淆/裁剪泛型签名后
+ * 把消息反序列化成 LinkedHashMap。
  */
 object ChatRepository {
-    private val gson = Gson()
-    private val indexType = object : TypeToken<List<ChatIndexEntry>>() {}.type
-
     private val aiDir: File
         get() = File(PathManager.DIR_FILES_PRIVATE, "ai")
 
@@ -130,15 +136,14 @@ object ChatRepository {
     suspend fun loadIndex(): List<ChatIndexEntry> = withContext(Dispatchers.IO) {
         runCatching {
             if (!indexFile.exists()) return@runCatching emptyList()
-            gson.fromJson<List<ChatIndexEntry>>(indexFile.readText(), indexType)
-                ?: emptyList()
+            GLOBAL_JSON.decodeFromString<List<ChatIndexEntry>>(indexFile.readText())
         }.getOrDefault(emptyList())
             .filter { it.id.isNotBlank() }
             .sortedByDescending { it.updatedAt }
     }
 
     suspend fun saveIndex(entries: List<ChatIndexEntry>) = withContext(Dispatchers.IO) {
-        runCatching { atomicWrite(indexFile, gson.toJson(entries)) }
+        runCatching { atomicWrite(indexFile, GLOBAL_JSON.encodeToString(entries)) }
         Unit
     }
 
@@ -146,14 +151,14 @@ object ChatRepository {
         runCatching {
             val file = chatFile(id)
             if (!file.exists()) return@runCatching null
-            gson.fromJson(file.readText(), ChatData::class.java)
+            GLOBAL_JSON.decodeFromString<ChatData>(file.readText())
         }.getOrNull()
     }
 
     suspend fun saveChat(chat: ChatData) = withContext(Dispatchers.IO) {
         if (chat.id.isBlank()) return@withContext
         val updated = chat.copy(updatedAt = System.currentTimeMillis())
-        runCatching { atomicWrite(chatFile(updated.id), gson.toJson(updated)) }
+        runCatching { atomicWrite(chatFile(updated.id), GLOBAL_JSON.encodeToString(updated)) }
         val entries = loadIndex().toMutableList()
         val entry = ChatIndexEntry(
             id = updated.id,
@@ -192,7 +197,7 @@ object ChatRepository {
             val inTitle = chat.title.lowercase().contains(lower)
             val inMessages = chat.messages.any { message ->
                 message.content.lowercase().contains(lower) ||
-                        (message.reasoning).lowercase().contains(lower) ||
+                        message.reasoning.lowercase().contains(lower) ||
                         (message.toolResult ?: "").lowercase().contains(lower)
             }
             if (inTitle || inMessages) entry else null

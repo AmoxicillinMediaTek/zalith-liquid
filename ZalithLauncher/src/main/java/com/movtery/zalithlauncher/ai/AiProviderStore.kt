@@ -18,9 +18,11 @@
 
 package com.movtery.zalithlauncher.ai
 
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
+import com.movtery.zalithlauncher.path.GLOBAL_JSON
 import com.movtery.zalithlauncher.setting.LauncherSettings
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
 import java.util.UUID
 
 /**
@@ -28,6 +30,7 @@ import java.util.UUID
  *
  * 注意：[encryptedKey] 只保存 Keystore 加密后的密文，绝不能写入日志。
  */
+@Serializable
 data class AiProvider(
     val id: String = "",
     val name: String = "",
@@ -52,14 +55,11 @@ data class AiProvider(
  * AI 服务商设置的持久化。底层复用 LauncherSettings 的字符串设置。
  */
 object AiProviderStore {
-    private val gson = Gson()
-    private val listType = object : TypeToken<List<AiProvider>>() {}.type
-
     @Synchronized
     fun load(): List<AiProvider> {
         val raw = runCatching { LauncherSettings.aiProvidersJson.getValue() }.getOrDefault("[]")
         return runCatching {
-            gson.fromJson<List<AiProvider>>(raw, listType) ?: emptyList()
+            GLOBAL_JSON.decodeFromString<List<AiProvider>>(raw)
         }.getOrDefault(emptyList()).map { provider ->
             provider.copy(baseUrl = AiUrl.normalizeBase(provider.baseUrl))
         }
@@ -71,7 +71,7 @@ object AiProviderStore {
             it.copy(baseUrl = AiUrl.normalizeBase(it.baseUrl))
         }
         runCatching {
-            LauncherSettings.aiProvidersJson.save(gson.toJson(sanitized))
+            LauncherSettings.aiProvidersJson.save(GLOBAL_JSON.encodeToString(sanitized))
         }
     }
 

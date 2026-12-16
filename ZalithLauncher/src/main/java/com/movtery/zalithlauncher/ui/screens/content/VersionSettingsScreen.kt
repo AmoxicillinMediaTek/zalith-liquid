@@ -50,6 +50,7 @@ import androidx.navigation3.runtime.entryProvider
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.download.addon.platform.PlatformClasses
 import com.movtery.zalithlauncher.game.version.installed.Version
+import com.movtery.zalithlauncher.game.version.installed.VersionFolders
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.notification.NotificationManager
 import com.movtery.zalithlauncher.ui.base.BaseScreen
@@ -65,6 +66,8 @@ import com.movtery.zalithlauncher.ui.screens.NormalNavKey
 import com.movtery.zalithlauncher.ui.screens.TitledNavKey
 import com.movtery.zalithlauncher.ui.screens.content.elements.CategoryIcon
 import com.movtery.zalithlauncher.ui.screens.content.elements.CategoryItem
+import com.movtery.zalithlauncher.ui.screens.content.versions.CrashReportViewerScreen
+import com.movtery.zalithlauncher.ui.screens.content.versions.CrashReportsManagerScreen
 import com.movtery.zalithlauncher.ui.screens.content.versions.ModifyVersionScreen
 import com.movtery.zalithlauncher.ui.screens.content.versions.ModsManagerScreen
 import com.movtery.zalithlauncher.ui.screens.content.versions.ResourcePackManageScreen
@@ -75,6 +78,7 @@ import com.movtery.zalithlauncher.ui.screens.content.versions.ShadersManagerScre
 import com.movtery.zalithlauncher.ui.screens.content.versions.VersionConfigScreen
 import com.movtery.zalithlauncher.ui.screens.content.versions.VersionOverViewScreen
 import com.movtery.zalithlauncher.ui.screens.navigateOnce
+import com.movtery.zalithlauncher.ui.screens.navigateTo
 import com.movtery.zalithlauncher.ui.screens.onBack
 import com.movtery.zalithlauncher.ui.screens.rememberTransitionSpec
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
@@ -164,6 +168,7 @@ private val settingItems = listOf(
     CategoryItem(NormalNavKey.Versions.ResourcePackManager, { CategoryIcon(R.drawable.ic_format_paint_outlined, R.string.resource_pack_manage) }, R.string.resource_pack_manage),
     CategoryItem(NormalNavKey.Versions.ShadersManager, { CategoryIcon(R.drawable.ic_lightbulb, R.string.shader_pack_manage) }, R.string.shader_pack_manage),
     CategoryItem(NormalNavKey.Versions.ScreenshotsManager, { CategoryIcon(R.drawable.ic_photo_library_outlined, R.string.screenshots_manage) }, R.string.screenshots_manage),
+    CategoryItem(NormalNavKey.Versions.CrashReportsManager, { CategoryIcon(R.drawable.ic_bug_report_outlined, R.string.crash_reports_manage) }, R.string.crash_reports_manage),
     CategoryItem(NormalNavKey.Versions.ServerList, { CategoryIcon(R.drawable.ic_dns_outlined, R.string.servers_list) }, R.string.servers_list, division = true),
 )
 
@@ -175,6 +180,12 @@ private fun TabMenu(
     modifier: Modifier = Modifier
 ) {
     val ctx = rememberAnimatedContext(isVisible = isVisible)
+
+    //查看单个崩溃报告时仍高亮“崩溃报告”导航项
+    val selectedKey: TitledNavKey? = when (versionsScreenKey) {
+        is NormalNavKey.Versions.CrashReportViewer -> NormalNavKey.Versions.CrashReportsManager
+        else -> versionsScreenKey
+    }
 
     val scrollState = rememberScrollState()
     Column(
@@ -199,7 +210,7 @@ private fun TabMenu(
             }
 
             NavigationRailItem(
-                selected = versionsScreenKey === item.key,
+                selected = selectedKey === item.key,
                 onClick = {
                     backStack.navigateOnce(item.key)
                 },
@@ -373,6 +384,33 @@ private fun NavigationUI(
                         backToMainScreen = backToMainScreen,
                         eventViewModel = eventViewModel,
                         submitError = submitError
+                    )
+                }
+                entry<NormalNavKey.Versions.CrashReportsManager> {
+                    CrashReportsManagerScreen(
+                        mainScreenKey = mainScreenKey,
+                        versionsScreenKey = versionsScreenKey,
+                        version = version,
+                        backToMainScreen = backToMainScreen,
+                        eventViewModel = eventViewModel,
+                        onOpen = { info ->
+                            backStack.navigateTo(
+                                NormalNavKey.Versions.CrashReportViewer(
+                                    filePath = info.file.absolutePath,
+                                    fileName = info.name
+                                )
+                            )
+                        }
+                    )
+                }
+                entry<NormalNavKey.Versions.CrashReportViewer> { viewerKey ->
+                    CrashReportViewerScreen(
+                        key = viewerKey,
+                        mainScreenKey = mainScreenKey,
+                        versionsScreenKey = versionsScreenKey,
+                        crashDir = VersionFolders.CRASH_REPORTS.getDir(version.getGameDir()),
+                        eventViewModel = eventViewModel,
+                        onDeleted = { backStack.removeLastOrNull() }
                     )
                 }
                 entry<NormalNavKey.Versions.ServerList> {

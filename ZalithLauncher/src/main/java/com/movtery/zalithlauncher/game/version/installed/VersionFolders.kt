@@ -32,7 +32,9 @@ enum class VersionFolders(val folderName: String) {
     /** 光影包文件夹 */
     SHADERS("shaderpacks"),
     /** 截屏文件夹 */
-    SCREENSHOTS("screenshots");
+    SCREENSHOTS("screenshots"),
+    /** 崩溃报告文件夹 */
+    CRASH_REPORTS("crash-reports");
 
     fun getDir(gameDir: String): String {
         return File(gameDir, folderName).absolutePath

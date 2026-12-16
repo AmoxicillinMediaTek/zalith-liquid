@@ -150,6 +150,17 @@ sealed interface NormalNavKey : TitledNavKey {
         @Serializable data object ScreenshotsManager : Versions {
             @Contextual override var title: AndroidStringText = androidText(R.string.screenshots_manage)
         }
+        /** 崩溃报告管理屏幕 */
+        @Serializable data object CrashReportsManager : Versions {
+            @Contextual override var title: AndroidStringText = androidText(R.string.crash_reports_manage)
+        }
+        /** 崩溃报告查看屏幕 */
+        @Serializable data class CrashReportViewer(
+            val filePath: String,
+            val fileName: String
+        ) : Versions {
+            @Contextual override val title: AndroidStringText = androidText(fileName)
+        }
         /** 服务器列表屏幕 */
         @Serializable data object ServerList : Versions {
             @Contextual override val title: AndroidStringText = androidText(R.string.servers_list)

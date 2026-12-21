@@ -39,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -528,6 +529,13 @@ private fun GameConfigs(
             onValueChange = { stateful.javaRuntime = it.id }
         )
 
+        val globalAutoAllocator = GameSettings.autoAllocator.state
+        val autoAllocatorEffective = when (stateful.autoAllocator) {
+            SettingState.FOLLOW_GLOBAL -> globalAutoAllocator
+            SettingState.ENABLE -> true
+            SettingState.DISABLE -> false
+        }
+
         ToggleableIntSliderSettingsCard(
             modifier = Modifier.fillMaxWidth(),
             position = CardPosition.Middle,
@@ -537,26 +545,48 @@ private fun GameConfigs(
             title = stringResource(R.string.settings_game_java_memory_title),
             summary = stringResource(R.string.settings_game_java_memory_summary),
             suffix = "MB",
+            enabled = !autoAllocatorEffective,
             onValueChange = { stateful.ramAllocation = it },
             previewContent = {
-                AnimatedVisibility(
-                    modifier = Modifier.fillMaxWidth(),
-                    visible = stateful.ramAllocation >= 256
-                ) {
-                    MemoryPreview(
+                if (autoAllocatorEffective) {
+                    Text(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(start = 2.dp, end = 8.dp),
-                        preview = stateful.ramAllocation.takeIf { it >= 256 }?.toDouble(),
-                        usedText = { usedMemory, totalMemory ->
-                            stringResource(R.string.settings_game_java_memory_used_text, usedMemory.toInt(), totalMemory.toInt())
-                        },
-                        previewText = { preview ->
-                            stringResource(R.string.settings_game_java_memory_allocation_text, preview.toInt())
-                        }
+                            .padding(start = 2.dp, end = 8.dp)
+                            .alpha(0.7f),
+                        text = stringResource(R.string.auto_allocator_managed),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                } else {
+                    AnimatedVisibility(
+                        modifier = Modifier.fillMaxWidth(),
+                        visible = stateful.ramAllocation >= 256
+                    ) {
+                        MemoryPreview(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 2.dp, end = 8.dp),
+                            preview = stateful.ramAllocation.takeIf { it >= 256 }?.toDouble(),
+                            usedText = { usedMemory, totalMemory ->
+                                stringResource(R.string.settings_game_java_memory_used_text, usedMemory.toInt(), totalMemory.toInt())
+                            },
+                            previewText = { preview ->
+                                stringResource(R.string.settings_game_java_memory_allocation_text, preview.toInt())
+                            }
+                        )
+                    }
                 }
             }
+        )
+
+        StatefulDropdownMenuFollowGlobal(
+            modifier = Modifier.fillMaxWidth(),
+            position = CardPosition.Middle,
+            currentValue = stateful.autoAllocator,
+            onValueChange = { stateful.autoAllocator = it },
+            title = stringResource(R.string.auto_allocator_title),
+            summary = stringResource(R.string.auto_allocator_instance_summary)
         )
 
         TextInputSettingsCard(

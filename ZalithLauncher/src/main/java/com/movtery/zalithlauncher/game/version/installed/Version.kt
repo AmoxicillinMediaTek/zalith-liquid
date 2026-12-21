@@ -255,6 +255,8 @@ class Version(
         min(it, getMaxMemoryForSettings(context))
     } ?: GameSettings.ramAllocation.getOrMin()
 
+    fun isAutoAllocatorEnabled(): Boolean = versionConfig.isAutoAllocatorEnabled()
+
     fun getTouchVibrateDuration(): Int? = versionConfig.touchVibrateDuration.takeIf { it >= 80 }
 
     fun getTouchVibrateKind(): VibrationHandler.VibrateKind = versionConfig.touchVibrateKind ?: VibrationHandler.VibrateKind.default

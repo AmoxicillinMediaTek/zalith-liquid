@@ -1620,4 +1620,5 @@
     <string name="auto_allocator_title">自动分配器</string>
     <string name="auto_allocator_summary">根据可用内存和实例的模组数量自动决定游戏获得的内存。在按下启动时计算。</string>
     <string name="auto_allocator_managed">由自动分配器管理</string>
+    <string name="auto_allocator_instance_summary">选择此实例是否使用自动分配器分配内存</string>
 </resources>

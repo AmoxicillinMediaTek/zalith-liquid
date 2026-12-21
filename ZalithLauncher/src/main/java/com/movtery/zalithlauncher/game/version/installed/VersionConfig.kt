@@ -116,6 +116,10 @@ class VersionConfig(
     /** 此版本启动时使用的账号 ID；null 或空字符串表示跟随全局账号 */
     @SerializedName("accountId")
     var accountId: String? = null
+    /** 此版本是否使用 Auto Allocator 分配内存 */
+    @SerializedName("autoAllocator")
+    var autoAllocator: SettingState = SettingState.FOLLOW_GLOBAL
+        get() = getSettingStateNotNull(field)
 
     constructor(
         filePath: File,
@@ -139,6 +143,7 @@ class VersionConfig(
         touchVibrateDuration: Int = 100,
         touchVibrateKind: VibrationHandler.VibrateKind? = null,
         accountId: String? = null,
+        autoAllocator: SettingState = SettingState.FOLLOW_GLOBAL,
     ) : this(filePath) {
         this.isolationType = isolationType
         this.skipGameIntegrityCheck = skipGameIntegrityCheck
@@ -160,6 +165,7 @@ class VersionConfig(
         this.touchVibrateDuration = touchVibrateDuration
         this.touchVibrateKind = touchVibrateKind
         this.accountId = accountId
+        this.autoAllocator = autoAllocator
     }
 
     fun copy(): VersionConfig = VersionConfig(
@@ -184,6 +190,7 @@ class VersionConfig(
         touchVibrateDuration,
         touchVibrateKind,
         accountId,
+        getSettingStateNotNull(autoAllocator),
     )
 
     /**
@@ -209,7 +216,8 @@ class VersionConfig(
                 ramAllocation != other.ramAllocation ||
                 touchVibrateDuration != other.touchVibrateDuration ||
                 touchVibrateKind != other.touchVibrateKind ||
-                getStringNotNull(accountId) != getStringNotNull(other.accountId)
+                getStringNotNull(accountId) != getStringNotNull(other.accountId) ||
+                getSettingStateNotNull(autoAllocator) != getSettingStateNotNull(other.autoAllocator)
     }
 
     fun save() {
@@ -249,6 +257,8 @@ class VersionConfig(
 
     fun isZinkPreferSystemDriverEnabled(): Boolean = zinkPreferSystemDriver.toBoolean(RendererSettings.zinkPreferSystemDriver.getValue())
 
+    fun isAutoAllocatorEnabled(): Boolean = autoAllocator.toBoolean(GameSettings.autoAllocator.getValue())
+
     private fun SettingState.toBoolean(global: Boolean) = when(getSettingStateNotNull(this)) {
         SettingState.FOLLOW_GLOBAL -> global
         SettingState.ENABLE -> true
@@ -280,6 +290,7 @@ class VersionConfig(
             writeInt(touchVibrateDuration)
             writeInt(touchVibrateKind?.ordinal ?: -1)
             writeString(accountId)
+            writeInt(getSettingStateNotNull(autoAllocator).ordinal)
         }
     }
 
@@ -306,6 +317,7 @@ class VersionConfig(
             val touchVibrateDuration = parcel.readInt()
             val touchVibrateKind = VibrationHandler.VibrateKind.entries.getOrNull(parcel.readInt())
             val accountId = parcel.readString()
+            val autoAllocator = SettingState.entries.getOrNull(parcel.readInt()) ?: SettingState.FOLLOW_GLOBAL
 
             return VersionConfig(
                 versionPath,
@@ -329,6 +341,7 @@ class VersionConfig(
                 touchVibrateDuration,
                 touchVibrateKind,
                 accountId,
+                autoAllocator,
             )
         }
 
@@ -384,7 +397,8 @@ class VersionConfig(
                 config.graphicsApi = preset.graphicsApi
                 //保留导出时指定的独立账号；账号不存在时启动阶段会自动回退到全局账号
                 config.accountId = preset.accountId
-                Logger.info(TAG, "Applied modpack preset: renderer=${config.renderer}, driver=${config.driver}, graphicsApi=${config.graphicsApi}, accountId=${config.accountId}")
+                config.autoAllocator = preset.autoAllocator
+                Logger.info(TAG, "Applied modpack preset: renderer=${config.renderer}, driver=${config.driver}, graphicsApi=${config.graphicsApi}, accountId=${config.accountId}, autoAllocator=${config.autoAllocator}")
             }.onFailure { e ->
                 Logger.warning(TAG, "Failed to read the modpack preset version configuration.", e)
             }

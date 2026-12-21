@@ -1613,4 +1613,5 @@
     <string name="auto_allocator_title">自動分配器</string>
     <string name="auto_allocator_summary">根據可用記憶體與實例的模組數量自動決定遊戲取得的記憶體。按下啟動時計算。</string>
     <string name="auto_allocator_managed">由自動分配器管理</string>
+    <string name="auto_allocator_instance_summary">選擇此實例是否使用自動分配器分配記憶體</string>
 </resources>

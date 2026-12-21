@@ -163,8 +163,6 @@ fun ToggleableIntSliderSettingsCard(
         mutableIntStateOf(min(v1, valueRange.endInclusive.toInt()))
     }
 
-    if (!enabled) checked = false
-
     IntSliderSettingsCard(
         modifier = modifier,
         position = position,
@@ -178,7 +176,7 @@ fun ToggleableIntSliderSettingsCard(
         },
         onValueChangeFinished = onValueChangeFinished,
         suffix = suffix,
-        enabled = checked,
+        enabled = checked && enabled,
         fineTuningControl = true,
         appendContent = {
             Checkbox(

@@ -46,6 +46,7 @@ class StatefulVersionConfig(private val config: VersionConfig) {
     var touchVibrateKind by mutableStateOf(config.touchVibrateKind)
     var touchVibrateDuration by mutableIntStateOf(config.touchVibrateDuration)
     var accountId by mutableStateOf(config.accountId.orEmpty())
+    var autoAllocator by mutableStateOf(config.autoAllocator)
 
     /**
      * 将当前状态重新打包为新的 [VersionConfig] 对象
@@ -78,6 +79,7 @@ class StatefulVersionConfig(private val config: VersionConfig) {
         target.touchVibrateKind = touchVibrateKind
         target.touchVibrateDuration = touchVibrateDuration
         target.accountId = accountId.ifEmpty { null }
+        target.autoAllocator = autoAllocator
     }
 
     /**

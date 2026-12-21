@@ -52,6 +52,11 @@ object GameSettings : SettingsRegistry() {
     val ramAllocation = intSetting("ramAllocation", null, min = 256)
 
     /**
+     * 自动分配内存
+     */
+    val autoAllocator = boolSetting("autoAllocator", false)
+
+    /**
      * 自定义Jvm启动参数
      */
     val jvmArgs = stringSetting("jvmArgs", "")

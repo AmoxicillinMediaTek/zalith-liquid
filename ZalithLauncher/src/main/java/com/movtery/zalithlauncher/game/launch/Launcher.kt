@@ -348,6 +348,7 @@ abstract class Launcher(
         args: MutableList<String>,
         ramAllocation: Int = GameSettings.ramAllocation.getOrMin()
     ) {
+        val customXmx = args.lastOrNull { it.startsWith("-Xmx") }
         args.purgeArg("-Xms")
         args.purgeArg("-Xmx")
         args.purgeArg("-d32")
@@ -365,7 +366,12 @@ abstract class Launcher(
         //Add automatically generated args
         val ramAllocationString = ramAllocation.toString()
         args.add("-Xms${ramAllocationString}M")
-        args.add("-Xmx${ramAllocationString}M")
+        if (customXmx != null) {
+            args.add(customXmx)
+            Logger.info(TAG, "Custom Java argument $customXmx overrides the generated -Xmx")
+        } else {
+            args.add("-Xmx${ramAllocationString}M")
+        }
 
         args.add("-Dorg.lwjgl.openal.libname=${PathManager.DIR_NATIVE_LIB}/libopenal.so")
 

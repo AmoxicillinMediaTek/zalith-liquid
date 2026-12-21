@@ -110,6 +110,7 @@ import com.movtery.zalithlauncher.game.launch.GameService
 import com.movtery.zalithlauncher.game.launch.JvmLaunchInfo
 import com.movtery.zalithlauncher.game.launch.JvmLauncher
 import com.movtery.zalithlauncher.game.launch.LaunchConfig
+import com.movtery.zalithlauncher.game.launch.LaunchMemorySnapshot
 import com.movtery.zalithlauncher.game.launch.Launcher
 import com.movtery.zalithlauncher.game.launch.handler.AbstractHandler
 import com.movtery.zalithlauncher.game.launch.handler.GameHandler
@@ -1356,10 +1357,11 @@ fun runGame(
     context: Context,
     version: Version,
     account: Account,
+    launchMemory: LaunchMemorySnapshot? = null,
 ) {
     val intent = Intent(context, VMActivity::class.java).apply {
         putExtra(INTENT_RUN_GAME, true)
-        putExtra(INTENT_GAME_CONFIG, LaunchConfig(version, account))
+        putExtra(INTENT_GAME_CONFIG, LaunchConfig(version, account, launchMemory))
     }
     startGameActivity(context, intent)
 }

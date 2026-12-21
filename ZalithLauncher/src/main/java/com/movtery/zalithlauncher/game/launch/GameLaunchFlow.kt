@@ -79,6 +79,9 @@ private class LaunchCheckFailed(
 /** 用户在渲染器不兼容确认框选择取消时抛出 */
 private class LaunchRendererDeclined : RuntimeException("Launch declined at renderer compatibility check")
 
+/** 用户在低内存确认框选择取消时抛出 */
+private class LaunchLowMemoryDeclined : RuntimeException("Launch declined at low memory check")
+
 
 /**
  * 游戏启动器
@@ -94,6 +97,8 @@ class GameLaunchFlow(scope: CoroutineScope) {
      * @param ensureVulkanSupported 校验设备 Vulkan 能力，不满足时挂起展示检测流程
      * @param onRendererUnsupported 挂起展示渲染器不兼容确认框，返回是否忽略风险继续启动
      * @param onRendererDeclined 用户在渲染器不兼容确认框选择取消
+     * @param onLowMemoryWarning 挂起展示低内存确认框，返回是否继续启动
+     * @param onLowMemoryDeclined 用户在低内存确认框选择取消
      */
     fun launch(
         context: Context,
@@ -103,6 +108,8 @@ class GameLaunchFlow(scope: CoroutineScope) {
         ensureVulkanSupported: suspend (String?, VulkanCheckRequest) -> Boolean = { _, _ -> true },
         onRendererUnsupported: suspend (RendererInterface, Version) -> Boolean = { _, _ -> true },
         onRendererDeclined: () -> Unit = {},
+        onLowMemoryWarning: suspend (LaunchMemorySnapshot) -> Boolean = { true },
+        onLowMemoryDeclined: () -> Unit = {},
         onReloginRequired: (Account) -> Unit = {},
         onRefreshFailed: (Account, Throwable) -> Unit = { _, _ -> },
         isRunning: () -> Unit = {},
@@ -136,6 +143,7 @@ class GameLaunchFlow(scope: CoroutineScope) {
                             exitActivity = exitActivity,
                             ensureVulkanSupported = ensureVulkanSupported,
                             onRendererUnsupported = onRendererUnsupported,
+                            onLowMemoryWarning = onLowMemoryWarning,
                             onError = handleError
                         )
                     )
@@ -147,6 +155,7 @@ class GameLaunchFlow(scope: CoroutineScope) {
                     is LaunchReloginRequired -> onReloginRequired(th.account)
                     is LaunchCheckFailed -> onRefreshFailed(th.account, th.cause ?: th)
                     is LaunchRendererDeclined -> onRendererDeclined()
+                    is LaunchLowMemoryDeclined -> onLowMemoryDeclined()
                     else -> handleError(
                         ErrorViewModel.ThrowableMessage(
                             title = androidText(R.string.generic_error),
@@ -173,6 +182,7 @@ class GameLaunchFlow(scope: CoroutineScope) {
         exitActivity: () -> Unit,
         ensureVulkanSupported: suspend (String?, VulkanCheckRequest) -> Boolean,
         onRendererUnsupported: suspend (RendererInterface, Version) -> Boolean,
+        onLowMemoryWarning: suspend (LaunchMemorySnapshot) -> Boolean,
         onError: (ErrorViewModel.ThrowableMessage) -> Unit
     ): TaskFlowExecutor.TaskPhase {
         //检查是否联网，根据这个条件决定是否校验账号
@@ -184,6 +194,19 @@ class GameLaunchFlow(scope: CoroutineScope) {
 
         return buildPhase {
             var launchManifest: GameManifest? = null
+            var launchMemory: LaunchMemorySnapshot? = null
+
+            // 启动前先读取当前内存并决定分配，必要的话在下载/校验等重任务前弹出低内存提示
+            addTask(
+                title = androidText(R.string.launch_check_memory),
+                dispatcher = Dispatchers.IO
+            ) {
+                val memory = prepareLaunchMemory(context, version)
+                if (memory.shouldWarnLowMemory && !onLowMemoryWarning(memory)) {
+                    throw LaunchLowMemoryDeclined()
+                }
+                launchMemory = memory
+            }
 
             if (hasNetwork && !skipAccountRefresh && AccountsManager.isLaunchCheckNeeded(account)) {
                 //账号管理页正在刷新该账号时，直接使用现有凭据启动
@@ -271,7 +294,8 @@ class GameLaunchFlow(scope: CoroutineScope) {
                             .build()
                     )
                 }
-                runGame(context, version, account)
+                val memory = launchMemory ?: prepareLaunchMemory(context, version)
+                runGame(context, version, account, memory)
                 exitActivity()
             }
         }

@@ -3211,4 +3211,7 @@
     <string name="settings_ai_save">Save</string>
     <string name="settings_ai_cancel">Cancel</string>
     <string name="log_viewer_scrollbar_line">Line %1$d of %2$d</string>
+    <string name="auto_allocator_title">Auto Allocator</string>
+    <string name="auto_allocator_summary">Automatically choose how much RAM the game gets from your free memory and the instance\'s mods. Calculated when you press play.</string>
+    <string name="auto_allocator_managed">Managed by Auto Allocator</string>
 </resources>

@@ -208,6 +208,8 @@ fun GameSettingsScreen(
                         )
                     }
 
+                    val autoAllocatorEnabled = GameSettings.autoAllocator.state
+
                     IntSliderSettingsCard(
                         modifier = Modifier.fillMaxWidth(),
                         position = CardPosition.Middle,
@@ -216,21 +218,42 @@ fun GameSettingsScreen(
                         summary = stringResource(R.string.settings_game_java_memory_summary),
                         valueRange = GameSettings.ramAllocation.floatRange.start..getMaxMemoryForSettings(LocalContext.current).toFloat(),
                         suffix = "MB",
+                        enabled = !autoAllocatorEnabled,
                         fineTuningControl = true,
                         previewContent = {
-                            MemoryPreview(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(start = 2.dp),
-                                preview = (GameSettings.ramAllocation.state ?: GameSettings.ramAllocation.min).toDouble(),
-                                usedText = { usedMemory, totalMemory ->
-                                    stringResource(R.string.settings_game_java_memory_used_text, usedMemory.toInt(), totalMemory.toInt())
-                                },
-                                previewText = { preview ->
-                                    stringResource(R.string.settings_game_java_memory_allocation_text, preview.toInt())
-                                }
-                            )
+                            if (autoAllocatorEnabled) {
+                                Text(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(start = 2.dp)
+                                        .alpha(0.7f),
+                                    text = stringResource(R.string.auto_allocator_managed),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            } else {
+                                MemoryPreview(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(start = 2.dp),
+                                    preview = (GameSettings.ramAllocation.state ?: GameSettings.ramAllocation.min).toDouble(),
+                                    usedText = { usedMemory, totalMemory ->
+                                        stringResource(R.string.settings_game_java_memory_used_text, usedMemory.toInt(), totalMemory.toInt())
+                                    },
+                                    previewText = { preview ->
+                                        stringResource(R.string.settings_game_java_memory_allocation_text, preview.toInt())
+                                    }
+                                )
+                            }
                         }
+                    )
+
+                    SwitchSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Middle,
+                        unit = GameSettings.autoAllocator,
+                        title = stringResource(R.string.auto_allocator_title),
+                        summary = stringResource(R.string.auto_allocator_summary)
                     )
 
                     TextInputSettingsCard(

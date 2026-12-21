@@ -82,6 +82,7 @@ private const val TAG = "GameLauncher"
 class LaunchConfig(
     val version: Version,
     val account: Account,
+    val launchMemory: LaunchMemorySnapshot? = null,
 ): Parcelable
 
 class GameLauncher(
@@ -93,6 +94,7 @@ class GameLauncher(
     private lateinit var gameManifest: GameManifest
     private var jnaDir: File? = null
     private var configuredRenderer: RendererLaunchConfig? = null
+    private var launchMemory: LaunchMemorySnapshot? = null
     private val offlineServer = OfflineYggdrasilServer(0)
 
     private val version = config.version
@@ -164,9 +166,12 @@ class GameLauncher(
         val customArgs = version.getJvmArgs().takeIf { it.isNotBlank() } ?: GameSettings.jvmArgs.getValue()
         val javaRuntime = getRuntime()
 
+        val memorySnapshot = config.launchMemory ?: prepareLaunchMemory(activity, version)
+        launchMemory = memorySnapshot
         printLauncherInfo(
             javaArguments = customArgs.takeIf { it.isNotEmpty() } ?: "NONE",
             javaRuntime = javaRuntime,
+            memorySnapshot = memorySnapshot,
         )
 
         initLwjglComponent(activity, detectLwjglVersion(gameManifest))
@@ -252,7 +257,7 @@ class GameLauncher(
     }
 
     override fun progressFinalUserArgs(args: MutableList<String>, ramAllocation: Int) {
-        super.progressFinalUserArgs(args, version.getRamAllocation(activity))
+        super.progressFinalUserArgs(args, launchMemory?.allocatedMb ?: version.getRamAllocation(activity))
         if (Renderers.isCurrentRendererValid()) {
             args.add("-Dorg.lwjgl.opengl.libname=${getGameRendererLibrary(version, configuredRenderer)}")
         }
@@ -334,6 +339,7 @@ class GameLauncher(
     private fun printLauncherInfo(
         javaArguments: String,
         javaRuntime: String,
+        memorySnapshot: LaunchMemorySnapshot?,
     ) {
         var mcInfo = version.getVersionName()
         version.getVersionInfo()?.let { info -> mcInfo = info.getInfoString() }
@@ -351,6 +357,17 @@ class GameLauncher(
         appendInfo("Selected Minecraft version: ${version.getVersionName()}")
         appendInfo("Minecraft Info: $mcInfo")
         appendInfo("Game Path: ${version.getGameDir().absolutePath} (Isolation: ${version.isIsolation()})")
+        if (memorySnapshot != null && memorySnapshot.autoAllocatorEnabled) {
+            appendInfo(
+                "Memory: Auto Allocator -Xmx${memorySnapshot.allocatedMb}M " +
+                        "(free ${memorySnapshot.availMb} MB, total ${memorySnapshot.totalMb} MB, " +
+                        "${memorySnapshot.modCount} mods, ${memorySnapshot.loaderName}, " +
+                        "tier ${memorySnapshot.autoTier})"
+            )
+        }
+        findCustomXmxArg(javaArguments)?.let { customXmx ->
+            appendInfo("Memory override: custom Java argument $customXmx")
+        }
         appendInfo("Custom Java arguments: $javaArguments")
         appendInfo("Java Runtime: $javaRuntime")
         appendInfo("Account: ${usingAccount.username} (${usingAccount.accountType})")

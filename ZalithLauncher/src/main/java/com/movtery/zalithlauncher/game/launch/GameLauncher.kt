@@ -94,7 +94,8 @@ class GameLauncher(
     private lateinit var gameManifest: GameManifest
     private var jnaDir: File? = null
     private var configuredRenderer: RendererLaunchConfig? = null
-    private var launchMemory: LaunchMemorySnapshot? = null
+    /** 本次启动的内存快照，由启动流程预先计算并通过 LaunchConfig 传入 */
+    private var launchMemory: LaunchMemorySnapshot? = config.launchMemory
     private val offlineServer = OfflineYggdrasilServer(0)
 
     private val version = config.version
@@ -166,7 +167,7 @@ class GameLauncher(
         val customArgs = version.getJvmArgs().takeIf { it.isNotBlank() } ?: GameSettings.jvmArgs.getValue()
         val javaRuntime = getRuntime()
 
-        val memorySnapshot = config.launchMemory ?: prepareLaunchMemory(activity, version)
+        val memorySnapshot = launchMemory ?: prepareLaunchMemory(activity, version)
         launchMemory = memorySnapshot
         printLauncherInfo(
             javaArguments = customArgs.takeIf { it.isNotEmpty() } ?: "NONE",

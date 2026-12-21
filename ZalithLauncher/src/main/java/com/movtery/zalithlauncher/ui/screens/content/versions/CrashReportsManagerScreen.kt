@@ -93,6 +93,7 @@ import com.movtery.zalithlauncher.game.version.installed.VersionFolders
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.CardTitleLayout
+import com.movtery.zalithlauncher.ui.components.FastScrollbar
 import com.movtery.zalithlauncher.ui.components.PullToRefreshLayout
 import com.movtery.zalithlauncher.ui.components.ScalingLabel
 import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
@@ -1039,34 +1040,40 @@ private fun CrashReportText(
         fontSize = 12.sp
     )
 
-    LazyColumn(
-        modifier = modifier,
-        state = listState,
-        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
-    ) {
-        itemsIndexed(
-            items = lines,
-            key = { index, _ -> index }
-        ) { index, line ->
-            Row(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    modifier = Modifier.width(gutterWidth),
-                    text = (index + 1).toString(),
-                    style = monoStyle,
-                    color = onItemColor().copy(alpha = 0.35f),
-                    textAlign = TextAlign.End,
-                    maxLines = 1
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    modifier = Modifier.weight(1f),
-                    text = line,
-                    style = monoStyle,
-                    color = highlightColorFor(line),
-                    maxLines = Int.MAX_VALUE
-                )
+    Box(modifier = modifier) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            state = listState,
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
+        ) {
+            itemsIndexed(
+                items = lines,
+                key = { index, _ -> index }
+            ) { index, line ->
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        modifier = Modifier.width(gutterWidth),
+                        text = (index + 1).toString(),
+                        style = monoStyle,
+                        color = onItemColor().copy(alpha = 0.35f),
+                        textAlign = TextAlign.End,
+                        maxLines = 1
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        modifier = Modifier.weight(1f),
+                        text = line,
+                        style = monoStyle,
+                        color = highlightColorFor(line),
+                        maxLines = Int.MAX_VALUE
+                    )
+                }
             }
         }
+        FastScrollbar(
+            listState = listState,
+            modifier = Modifier.align(Alignment.CenterEnd)
+        )
     }
 }
 

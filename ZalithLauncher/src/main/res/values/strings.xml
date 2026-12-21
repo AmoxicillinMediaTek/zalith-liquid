@@ -3210,4 +3210,5 @@
     <string name="settings_ai_edit_provider">Edit provider</string>
     <string name="settings_ai_save">Save</string>
     <string name="settings_ai_cancel">Cancel</string>
+    <string name="log_viewer_scrollbar_line">Line %1$d of %2$d</string>
 </resources>

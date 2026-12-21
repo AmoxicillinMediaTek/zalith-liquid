@@ -1609,4 +1609,5 @@
     <string name="settings_ai_edit_provider">編輯服務商</string>
     <string name="settings_ai_save">儲存</string>
     <string name="settings_ai_cancel">取消</string>
+    <string name="log_viewer_scrollbar_line">第 %1$d 行，共 %2$d 行</string>
 </resources>

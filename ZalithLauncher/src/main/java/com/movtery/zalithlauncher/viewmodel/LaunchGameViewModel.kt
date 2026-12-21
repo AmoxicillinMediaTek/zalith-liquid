@@ -22,6 +22,7 @@ import android.app.Activity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.movtery.zalithlauncher.game.launch.GameLaunchFlow
+import com.movtery.zalithlauncher.game.launch.LaunchMemorySnapshot
 import com.movtery.zalithlauncher.game.renderer.RendererInterface
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
@@ -51,6 +52,9 @@ class LaunchGameViewModel : ViewModel() {
     /** 渲染器不兼容确认框的挂起续接 */
     private var rendererUnsupportedCont: Continuation<Boolean>? = null
 
+    /** 低内存确认框的挂起续接 */
+    private var lowMemoryCont: Continuation<Boolean>? = null
+
     fun start(
         activity: Activity,
         version: Version,
@@ -69,6 +73,8 @@ class LaunchGameViewModel : ViewModel() {
                     ensureVulkanSupported = ensureVulkanSupported,
                     onRendererUnsupported = ::waitForRendererConfirmation,
                     onRendererDeclined = ::cancel,
+                    onLowMemoryWarning = ::waitForLowMemoryConfirmation,
+                    onLowMemoryDeclined = ::cancel,
                     onError = { message ->
                         submitError(message)
                         cancel()
@@ -193,5 +199,34 @@ class LaunchGameViewModel : ViewModel() {
         rendererUnsupportedCont?.resume(result)
         rendererUnsupportedCont = null
         updateOperation(LaunchGameOperation.None)
+    }
+
+    /**
+     * 挂起展示低内存确认框，等待用户选择
+     * @return 用户选择仍然启动时为 `true`
+     */
+    suspend fun waitForLowMemoryConfirmation(memory: LaunchMemorySnapshot): Boolean {
+        return suspendCancellableCoroutine { continuation ->
+            lowMemoryCont = continuation
+            updateOperation(LaunchGameOperation.LowMemory(memory))
+
+            continuation.invokeOnCancellation {
+                lowMemoryCont = null
+                updateOperation(LaunchGameOperation.None)
+            }
+        }
+    }
+
+    /** 用户在低内存确认框选择仍然启动 */
+    fun confirmLowMemory() = resumeLowMemory(true)
+
+    /** 用户在低内存确认框选择取消，中止启动 */
+    fun dismissLowMemory() = resumeLowMemory(false)
+
+    private fun resumeLowMemory(result: Boolean) {
+        val continuation = lowMemoryCont
+        lowMemoryCont = null
+        updateOperation(LaunchGameOperation.None)
+        continuation?.resume(result)
     }
 }

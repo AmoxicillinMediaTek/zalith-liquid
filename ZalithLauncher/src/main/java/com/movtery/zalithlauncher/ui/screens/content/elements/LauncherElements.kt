@@ -64,6 +64,7 @@ import com.movtery.zalithlauncher.game.account.auth_server.AuthServerHelper
 import com.movtery.zalithlauncher.game.account.isMicrosoftAccount
 import com.movtery.zalithlauncher.game.account.microsoftLogin
 import com.movtery.zalithlauncher.game.account.resolveAccountForVersion
+import com.movtery.zalithlauncher.game.launch.LaunchMemorySnapshot
 import com.movtery.zalithlauncher.game.plugin.ApkPlugin
 import com.movtery.zalithlauncher.game.plugin.natives.NativePluginManager
 import com.movtery.zalithlauncher.game.plugin.renderer.RendererPluginManager
@@ -140,6 +141,11 @@ sealed interface LaunchGameOperation {
     data class UnsupportedRenderer(
         val renderer: RendererInterface,
         val version: Version
+    ) : LaunchGameOperation
+
+    /** 设备可用内存不足或 Auto Allocator 计算结果过低，等待用户确认 */
+    data class LowMemory(
+        val memory: LaunchMemorySnapshot
     ) : LaunchGameOperation
 
     /** 当前已加载的插件不支持选中的版本 */
@@ -255,6 +261,25 @@ fun LaunchGameOperation(
                 },
                 onDismiss = {
                     launchGameViewModel.dismissUnsupportedRenderer()
+                }
+            )
+        }
+        is LaunchGameOperation.LowMemory -> {
+            val memory = operation.memory
+            SimpleAlertDialog(
+                title = stringResource(R.string.low_memory_title),
+                text = stringResource(
+                    R.string.low_memory_message,
+                    memory.availMb,
+                    memory.allocatedMb
+                ),
+                confirmText = stringResource(R.string.low_memory_launch_anyway),
+                dismissText = stringResource(R.string.generic_cancel),
+                onConfirm = {
+                    launchGameViewModel.confirmLowMemory()
+                },
+                onDismiss = {
+                    launchGameViewModel.dismissLowMemory()
                 }
             )
         }

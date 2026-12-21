@@ -1614,4 +1614,8 @@
     <string name="auto_allocator_summary">根據可用記憶體與實例的模組數量自動決定遊戲取得的記憶體。按下啟動時計算。</string>
     <string name="auto_allocator_managed">由自動分配器管理</string>
     <string name="auto_allocator_instance_summary">選擇此實例是否使用自動分配器分配記憶體</string>
+    <string name="low_memory_title">記憶體不足</string>
+    <string name="low_memory_message">您的裝置僅有 %1$d MB 可用記憶體，而遊戲將取得 %2$d MB。Minecraft 可能會當機或執行非常緩慢。請關閉其他應用程式後重試，或仍然啟動。</string>
+    <string name="low_memory_launch_anyway">仍然啟動</string>
+    <string name="launch_check_memory">正在檢查記憶體</string>
 </resources>

@@ -3215,4 +3215,8 @@
     <string name="auto_allocator_summary">Automatically choose how much RAM the game gets from your free memory and the instance\'s mods. Calculated when you press play.</string>
     <string name="auto_allocator_managed">Managed by Auto Allocator</string>
     <string name="auto_allocator_instance_summary">Choose whether this instance uses the Auto Allocator for its RAM</string>
+    <string name="low_memory_title">Low memory</string>
+    <string name="low_memory_message">Your device has only %1$d MB of free RAM, and the game would get %2$d MB. Minecraft may crash or run very slowly. Close other apps and try again, or launch anyway.</string>
+    <string name="low_memory_launch_anyway">Launch anyway</string>
+    <string name="launch_check_memory">Checking memory</string>
 </resources>

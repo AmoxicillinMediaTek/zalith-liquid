@@ -1621,4 +1621,8 @@
     <string name="auto_allocator_summary">根据可用内存和实例的模组数量自动决定游戏获得的内存。在按下启动时计算。</string>
     <string name="auto_allocator_managed">由自动分配器管理</string>
     <string name="auto_allocator_instance_summary">选择此实例是否使用自动分配器分配内存</string>
+    <string name="low_memory_title">内存不足</string>
+    <string name="low_memory_message">您的设备仅有 %1$d MB 可用内存，而游戏将获得 %2$d MB。Minecraft 可能会崩溃或运行非常缓慢。请关闭其他应用后重试，或仍然启动。</string>
+    <string name="low_memory_launch_anyway">仍然启动</string>
+    <string name="launch_check_memory">正在检查内存</string>
 </resources>

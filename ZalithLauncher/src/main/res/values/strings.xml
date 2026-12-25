@@ -3064,9 +3064,7 @@
     <!-- Body of the version-list callout explaining that the right-side button launches the current version -->
     <string name="guide_main_version_launch">The launch button on the right directly starts the current version</string>
     <!-- Title of the guide card for the draggable action menu card -->
-    <string name="guide_main_card_drag_title">Not happy with where the action menu is?</string>
     <!-- Body of the guide card explaining how to move the action menu card to the other side -->
-    <string name="guide_main_card_drag_text">Long-press the card to pick it up, then drag and drop it to dock on the other side</string>
     <!-- Title of the guide card suggesting to pin content onto the main screen as cards -->
     <string name="guide_main_card_tip_title">Looking a bit empty here?</string>
     <!-- Body of the guide card about pinning contents as cards on the main screen; %s is the name of the pin-to-home option -->

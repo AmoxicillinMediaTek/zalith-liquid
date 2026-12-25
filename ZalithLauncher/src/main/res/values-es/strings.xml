@@ -1007,8 +1007,6 @@
     <string name="guide_main_version_icon_title">Icono de versión y acceso a ajustes</string>
     <string name="guide_main_version_icon_text">Toca aquí para abrir los ajustes de la versión actual y configurar sus opciones específicas</string>
     <string name="guide_main_version_launch">El botón de iniciar juego de la derecha inicia directamente la versión actual</string>
-    <string name="guide_main_card_drag_title">¿No te gusta dónde está el menú de acciones?</string>
-    <string name="guide_main_card_drag_text">Mantén pulsada la tarjeta para levantarla, arrástrala y suéltala para acoplarla en el otro lado</string>
     <string name="guide_main_card_tip_title">¿Se ve un poco vacío aquí?</string>
     <string name="guide_main_card_tip_text">No te preocupes: puedes fijar contenido aquí como tarjetas y organizarlas libremente, siempre que ofrezca la opción “%s”</string>
     <string name="guide_editor_welcome_title">¡Bienvenido al editor de diseños de control!</string>

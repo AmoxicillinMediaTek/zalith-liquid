@@ -1240,8 +1240,6 @@
     <string name="guide_main_version_icon_title">Ícone da versão e atalho de configurações</string>
     <string name="guide_main_version_icon_text">Toque aqui para abrir as configurações da versão atual e ajustar as opções específicas dela</string>
     <string name="guide_main_version_launch">O botão de iniciar jogo à direita inicia diretamente a versão atual</string>
-    <string name="guide_main_card_drag_title">Não gostou de onde o menu de ações está?</string>
-    <string name="guide_main_card_drag_text">Mantenha o cartão pressionado para levantá-lo, depois arraste e solte para encaixá-lo do outro lado</string>
     <string name="guide_main_card_tip_title">Parece um pouco vazio por aqui?</string>
     <string name="guide_main_card_tip_text">Não se preocupe, você pode fixar conteúdos aqui como cartões e organizá-los livremente, desde que ofereça a opção “%s”</string>
     <string name="guide_editor_welcome_title">Bem-vindo ao editor de layout de controle!</string>

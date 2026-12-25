@@ -190,8 +190,6 @@
     <string name="guide_main_version_icon_title">Icona della versione e accesso alle impostazioni</string>
     <string name="guide_main_version_icon_text">Tocca qui per aprire le impostazioni della versione corrente e modificare le opzioni specifiche</string>
     <string name="guide_main_version_launch">Il pulsante Avvia gioco a destra avvia direttamente la versione corrente</string>
-    <string name="guide_main_card_drag_title">Non ti piace la posizione del menu azioni?</string>
-    <string name="guide_main_card_drag_text">Tieni premuta la scheda per sollevarla, poi trascinala e rilasciala per ancorarla sul lato opposto</string>
     <string name="guide_main_card_tip_title">Qui sembra un po\' vuoto?</string>
     <string name="guide_main_card_tip_text">Non preoccuparti: puoi fissare i contenuti qui come schede e disporli liberamente, purché offra l\'opzione “%s”</string>
     <string name="guide_editor_welcome_title">Benvenuto nell\'editor dei layout di controllo!</string>

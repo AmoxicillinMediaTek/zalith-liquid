@@ -1148,8 +1148,6 @@
     <string name="guide_main_version_icon_title">バージョンアイコンと設定入口</string>
     <string name="guide_main_version_icon_text">タップすると現在のバージョンの設定を開き、このバージョン専用のオプションを調整できます</string>
     <string name="guide_main_version_launch">右側のゲーム起動ボタンをタップすると、現在のバージョンを直接起動します</string>
-    <string name="guide_main_card_drag_title">操作メニューの場所が気に入らない？</string>
-    <string name="guide_main_card_drag_text">カードを長押しして持ち上げ、ドラッグ＆ドロップで反対側にドッキングできます</string>
     <string name="guide_main_card_tip_title">ここ、少し寂しくない？</string>
     <string name="guide_main_card_tip_text">ご安心ください。「%s」が提供されているコンテンツは、カードとしてここに自由に配置できます</string>
     <string name="guide_editor_welcome_title">コントロールレイアウトエディターへようこそ！</string>

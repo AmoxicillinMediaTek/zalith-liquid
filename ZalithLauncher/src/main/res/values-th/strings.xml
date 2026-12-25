@@ -393,8 +393,6 @@
     <string name="guide_main_version_icon_title">ไอคอนเวอร์ชันและจุดเข้าตั้งค่า</string>
     <string name="guide_main_version_icon_text">แตะที่นี่เพื่อเปิดการตั้งค่าของเวอร์ชันปัจจุบันและปรับตัวเลือกเฉพาะสำหรับเวอร์ชันนี้</string>
     <string name="guide_main_version_launch">ปุ่มเริ่มเกมทางขวาจะเริ่มเวอร์ชันปัจจุบันโดยตรง</string>
-    <string name="guide_main_card_drag_title">ไม่ชอบตำแหน่งของแถบเมนูใช่ไหม</string>
-    <string name="guide_main_card_drag_text">กดค้างที่การ์ดเพื่อยกขึ้น แล้วลากไปวางเพื่อหยุดพักที่อีกฝั่งได้เลย</string>
     <string name="guide_main_card_tip_title">รู้สึกว่าตรงนี้ว่างเปล่าไปหน่อยใช่ไหม</string>
     <string name="guide_main_card_tip_text">ไม่ต้องกังวล คุณสามารถปักเนื้อหาไว้ที่นี่เป็นการ์ดและจัดวางได้อย่างอิสระ หากมีตัวเลือก “%s”</string>
     <string name="guide_editor_welcome_title">ยินดีต้อนรับสู่เครื่องมือแก้ไขเลย์เอาต์ปุ่มควบคุม!</string>

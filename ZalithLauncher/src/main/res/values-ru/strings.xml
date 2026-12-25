@@ -1196,8 +1196,6 @@
     <string name="guide_main_version_icon_title">Значок версии и вход в настройки</string>
     <string name="guide_main_version_icon_text">Нажмите здесь, чтобы открыть настройки текущей версии и изменить её отдельные параметры</string>
     <string name="guide_main_version_launch">Кнопка запуска справа напрямую запускает текущую версию</string>
-    <string name="guide_main_card_drag_title">Не нравится расположение меню действий?</string>
-    <string name="guide_main_card_drag_text">Удерживайте карточку, чтобы поднять её, затем перетащите и отпустите с другой стороны</string>
     <string name="guide_main_card_tip_title">Здесь слишком пусто?</string>
     <string name="guide_main_card_tip_text">Не волнуйтесь — содержимое можно закрепить здесь в виде карточек и свободно расставить, если у него есть пункт «%s»</string>
     <string name="guide_editor_welcome_title">Добро пожаловать в редактор раскладок управления!</string>

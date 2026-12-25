@@ -533,8 +533,6 @@
     <string name="guide_main_version_icon_title">أيقونة الإصدار ومدخل الإعدادات</string>
     <string name="guide_main_version_icon_text">اضغط هنا لفتح إعدادات الإصدار الحالي وتعديل الخيارات الخاصة بهذا الإصدار</string>
     <string name="guide_main_version_launch">زر بدء اللعبة على اليمين يشغّل الإصدار الحالي مباشرة</string>
-    <string name="guide_main_card_drag_title">لا يعجبك موضع قائمة الإجراءات؟</string>
-    <string name="guide_main_card_drag_text">اضغط مطولًا على البطاقة لرفعها، ثم اسحبها وأفلتها لتثبيتها في الجهة الأخرى</string>
     <string name="guide_main_card_tip_title">يبدو هذا المكان فارغًا قليلًا؟</string>
     <string name="guide_main_card_tip_text">لا تقلق، يمكنك تثبيت المحتوى هنا كبطاقات وترتيبها بحرية، طالما أنه يوفر خيار “%s”</string>
     <string name="guide_editor_welcome_title">مرحبًا بك في محرر تخطيطات التحكم!</string>

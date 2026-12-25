@@ -88,6 +88,8 @@ object LauncherSettings : SettingsRegistry() {
 
     /**
      * 主界面操作菜单的停泊侧
+     *
+     * 保留该键以便已存储的设置仍可正常读取，界面不再使用。
      */
     val launcherActionMenuSide = enumSetting("launcherActionMenuSide", ActionMenuSide.END)
 

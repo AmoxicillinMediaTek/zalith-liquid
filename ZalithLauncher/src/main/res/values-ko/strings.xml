@@ -988,8 +988,6 @@
     <string name="guide_main_version_icon_title">버전 아이콘 및 설정 진입점</string>
     <string name="guide_main_version_icon_text">여기를 눌러 현재 버전의 설정을 열고 해당 버전 전용 옵션을 조정하세요</string>
     <string name="guide_main_version_launch">오른쪽 게임 실행 버튼으로 현재 버전을 바로 실행할 수 있습니다</string>
-    <string name="guide_main_card_drag_title">작업 메뉴 위치가 마음에 들지 않으신가요?</string>
-    <string name="guide_main_card_drag_text">카드를 길게 눌러 들어올린 뒤, 드래그해서 반대쪽에 놓을 수 있어요</string>
     <string name="guide_main_card_tip_title">여기가 좀 텅 빈 것 같나요?</string>
     <string name="guide_main_card_tip_text">걱정 마세요. “%s” 옵션이 있는 콘텐츠는 카드로 여기에 자유롭게 배치할 수 있어요</string>
     <string name="guide_editor_welcome_title">컨트롤 레이아웃 편집기에 오신 것을 환영합니다!</string>

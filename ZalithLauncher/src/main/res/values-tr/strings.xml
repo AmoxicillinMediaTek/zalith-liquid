@@ -1189,8 +1189,6 @@
     <string name="guide_main_version_icon_title">Sürüm simgesi ve ayarlar girişi</string>
     <string name="guide_main_version_icon_text">Geçerli sürümün ayarlarını açmak ve bu sürüme özel seçenekleri düzenlemek için buraya dokunun</string>
     <string name="guide_main_version_launch">Sağdaki oyunu başlat düğmesi geçerli sürümü doğrudan başlatır</string>
-    <string name="guide_main_card_drag_title">İşlem menüsünün konumu hoşunuza gitmiyor mu?</string>
-    <string name="guide_main_card_drag_text">Kartı kaldırmak için uzun basın, ardından diğer tarafa yuvalamak için sürükleyip bırakın</string>
     <string name="guide_main_card_tip_title">Burası biraz boş mu görünüyor?</string>
     <string name="guide_main_card_tip_text">Endişelenmeyin, “%s” seçeneğini sunan içerikleri buraya kart olarak sabitleyip dilediğiniz gibi düzenleyebilirsiniz</string>
     <string name="guide_editor_welcome_title">Kontrol düzeni düzenleyicisine hoş geldiniz!</string>

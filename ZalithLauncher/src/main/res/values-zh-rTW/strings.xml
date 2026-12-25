@@ -1493,8 +1493,6 @@
     <string name="guide_main_version_icon_title">版本圖示與設定入口</string>
     <string name="guide_main_version_icon_text">點擊這裡可進入目前版本的設定，調整該版本的專屬選項</string>
     <string name="guide_main_version_launch">右側的啟動遊戲按鈕會直接啟動目前版本</string>
-    <string name="guide_main_card_drag_title">不太喜歡操作選單的位置？</string>
-    <string name="guide_main_card_drag_text">你可以長按卡片提起它，拖曳並讓它停靠到另一側喔</string>
     <string name="guide_main_card_tip_title">這裡太空曠了？</string>
     <string name="guide_main_card_tip_text">別擔心，你可以將一些內容作為卡片放到這裡自由排布，只要它提供了「%s」選項</string>
     <string name="guide_editor_welcome_title">歡迎使用控制佈局編輯器！</string>

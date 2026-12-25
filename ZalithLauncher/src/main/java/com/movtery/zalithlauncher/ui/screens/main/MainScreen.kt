@@ -74,6 +74,8 @@ import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
+import com.movtery.guide.GuideSide
+import com.movtery.guide.guideNode
 import com.movtery.zalithlauncher.BuildKeys
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.coroutine.TaskSystem
@@ -86,6 +88,7 @@ import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.components.BackgroundCard
 import com.movtery.zalithlauncher.ui.components.CardTitleLayout
 import com.movtery.zalithlauncher.ui.components.TextRailItem
+import com.movtery.zalithlauncher.ui.guide.GuideKeys
 import com.movtery.zalithlauncher.ui.guide.sendStartGuideOnce
 import com.movtery.zalithlauncher.ui.liquidglass.isGlassEnabled
 import com.movtery.zalithlauncher.ui.liquidglass.glass
@@ -99,7 +102,9 @@ import com.movtery.zalithlauncher.ui.screens.clearWith
 import com.movtery.zalithlauncher.ui.screens.content.AccountManageScreen
 import com.movtery.zalithlauncher.ui.screens.content.DownloadScreen
 import com.movtery.zalithlauncher.ui.screens.content.FileSelectorScreen
+import com.movtery.zalithlauncher.ui.screens.content.FirstLoginMenu
 import com.movtery.zalithlauncher.ui.screens.content.LauncherScreen
+import com.movtery.zalithlauncher.ui.screens.content.elements.AccountTopBarButton
 import com.movtery.zalithlauncher.ui.screens.content.LicenseScreen
 import com.movtery.zalithlauncher.ui.screens.content.LogViewScreen
 import com.movtery.zalithlauncher.ai.AiScreen
@@ -193,6 +198,22 @@ fun MainScreen(
                 taskRunning = taskRunning,
                 isTasksExpanded = isTaskMenuExpanded,
                 contentColor = onBackgroundColor(),
+                homeContent = if (inLauncherScreen) {
+                    {
+                        AccountTopBarButton(
+                            modifier = Modifier.guideNode(
+                                key = GuideKeys.Main.Step.Account,
+                                holeShape = RoundedCornerShape(24.dp),
+                                preferSide = GuideSide.Below
+                            ),
+                            onClick = {
+                                screenBackStackModel.mainScreen.navigateTo(
+                                    screenKey = NormalNavKey.AccountManager(FirstLoginMenu.NONE)
+                                )
+                            }
+                        )
+                    }
+                } else null,
                 onScreenBack = {
                     screenBackStackModel.mainScreen.backStack.removeFirstOrNull()
                 },
@@ -260,6 +281,7 @@ private fun <E: TitledNavKey> TopBar(
     isTasksExpanded: Boolean,
     modifier: Modifier = Modifier,
     contentColor: Color,
+    homeContent: (@Composable () -> Unit)? = null,
     onScreenBack: () -> Unit,
     toMainScreen: () -> Unit,
     toSettingsScreen: () -> Unit,
@@ -288,7 +310,7 @@ private fun <E: TitledNavKey> TopBar(
                     surfaceAlpha = 0.42f
                 )
         ) {
-            val (backCenter, title, endButtons) = createRefs()
+            val (backCenter, title, endButtons, homeSlot) = createRefs()
 
             val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
 
@@ -342,48 +364,61 @@ private fun <E: TitledNavKey> TopBar(
                     }
                 }
             }
-            val parentRes = mainScreenKey?.title
-            val childRes = (mainScreenKey as? BackStackNavKey<*>)?.currentKey?.title
+            //主页时，顶栏左侧展示账号按钮，替代标题文字
+            if (inLauncherScreen && homeContent != null) {
+                Box(
+                    modifier = Modifier.constrainAs(homeSlot) {
+                        start.linkTo(parent.start)
+                        top.linkTo(parent.top)
+                        bottom.linkTo(parent.bottom)
+                    }
+                ) {
+                    homeContent()
+                }
+            } else {
+                val parentRes = mainScreenKey?.title
+                val childRes = (mainScreenKey as? BackStackNavKey<*>)?.currentKey?.title
 
-            Crossfade(
-                modifier = Modifier.constrainAs(title) {
-                    centerVerticallyTo(parent)
-                    start.linkTo(backCenter.end, margin = 16.dp)
-                },
-                targetState = parentRes to childRes
-            ) { (parent, child) ->
-                val style = MaterialTheme.typography.titleMedium
-                val softWarp = false
-                val maxLines = 1
+                Crossfade(
+                    modifier = Modifier.constrainAs(title) {
+                        centerVerticallyTo(parent)
+                        start.linkTo(backCenter.end, margin = 16.dp)
+                    },
+                    targetState = parentRes to childRes
+                ) { (parent, child) ->
+                    val style = MaterialTheme.typography.titleMedium
+                    val softWarp = false
+                    val maxLines = 1
 
-                if (parent == null) {
-                    if (festivals.isEmpty()) {
-                        Text(
-                            text = BuildKeys.LAUNCHER_IDENTIFIER,
+                    if (parent == null) {
+                        if (festivals.isEmpty()) {
+                            Text(
+                                text = BuildKeys.LAUNCHER_IDENTIFIER,
+                                style = style,
+                                softWrap = softWarp,
+                                maxLines = maxLines
+                            )
+                        } else {
+                            FestivalTitleText(
+                                festivals = festivals,
+                                style = style,
+                                maxLines = maxLines
+                            )
+                        }
+                    } else {
+                        val titleText = if (child != null) {
+                            androidText(parent, androidText(" - "), child)
+                        } else {
+                            parent
+                        }
+
+                        AndroidStringText(
+                            text = titleText,
                             style = style,
                             softWrap = softWarp,
                             maxLines = maxLines
                         )
-                    } else {
-                        FestivalTitleText(
-                            festivals = festivals,
-                            style = style,
-                            maxLines = maxLines
-                        )
                     }
-                } else {
-                    val titleText = if (child != null) {
-                        androidText(parent, androidText(" - "), child)
-                    } else {
-                        parent
-                    }
-
-                    AndroidStringText(
-                        text = titleText,
-                        style = style,
-                        softWrap = softWarp,
-                        maxLines = maxLines
-                    )
                 }
             }
 

@@ -23,172 +23,91 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.movtery.guide.GuideCallout
 import com.movtery.guide.GuideCalloutOverlay
 import com.movtery.guide.GuideScope
 import com.movtery.zalithlauncher.R
-import com.movtery.zalithlauncher.ui.components.BackgroundCard
-import com.movtery.zalithlauncher.ui.components.CutoutBox
-import com.movtery.zalithlauncher.ui.components.MarqueeText
-import com.movtery.zalithlauncher.ui.components.ScalingIconButton
-import com.movtery.zalithlauncher.ui.screens.content.elements.VersionIconImage
-import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.CardPosition
-import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.rememberSettingsCardShape
-import kotlin.math.roundToInt
 
+/**
+ * 主页底部胶囊的引导层
+ *
+ * 胶囊自左向右依次为版本信息、版本设置按钮与启动按钮，这里对三者分别标注说明。
+ */
 @Composable
 fun MainVersionGuideOverlay(scope: GuideScope) {
-    val anchor = scope.anchors.singleOrNull() ?: return
-    val density = LocalDensity.current
-    val iconWidthPx = with(density) { 58.dp.toPx() }
-    val cardSpacingPx = with(density) { 2.dp.toPx() }
-    val iconRight = anchor.left + iconWidthPx.coerceAtMost(anchor.width)
-    val secondLeft = (iconRight + cardSpacingPx).coerceAtMost(anchor.right)
+    val anchors = scope.anchors
+    if (anchors.size < 2) return
 
-    GuideCalloutOverlay(
-        animations = scope.animations,
-        callouts = listOf(
-            GuideCallout(
-                target = Rect(anchor.left, anchor.top, iconRight, anchor.bottom),
-            ) {
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    //按逻辑顺序（起点到终点）排列锚点
+    val ordered = if (isRtl) {
+        anchors.sortedByDescending { it.left }
+    } else {
+        anchors.sortedBy { it.left }
+    }
+
+    val callouts = mutableListOf<GuideCallout>()
+
+    //版本信息：点击进入版本管理
+    callouts.add(
+        GuideCallout(target = ordered.first()) {
+            CalloutLabel {
+                Text(stringResource(R.string.guide_main_version_list))
+            }
+        }
+    )
+
+    //启动按钮：位于胶囊末端
+    callouts.add(
+        GuideCallout(target = ordered.last()) {
+            CalloutLabel {
+                Text(stringResource(R.string.guide_main_version_launch))
+            }
+        }
+    )
+
+    //版本设置按钮：位于版本信息与启动按钮之间
+    if (ordered.size >= 3) {
+        callouts.add(
+            GuideCallout(target = ordered[1]) {
                 CalloutLabel {
                     Text(stringResource(R.string.guide_main_version_icon_title))
                     Text(stringResource(R.string.guide_main_version_icon_text))
                 }
-            },
-            GuideCallout(
-                target = Rect(secondLeft, anchor.top, anchor.right, anchor.bottom),
-            ) {
-                CalloutLabel {
-                    Text(stringResource(R.string.guide_main_version_list))
-                    Text(stringResource(R.string.guide_main_version_launch))
-                }
-            },
-        ),
-    ) {
-        VersionManagerDemo(
-            modifier = Modifier
-                .offset { IntOffset(anchor.left.roundToInt(), anchor.top.roundToInt()) }
-                .size(
-                    width = with(density) { anchor.width.toDp() },
-                    height = with(density) { anchor.height.toDp() },
-                ),
+            }
         )
     }
-}
 
-@Composable
-private fun VersionManagerDemo(modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        BackgroundCard(
-            modifier = Modifier.fillMaxHeight(),
-            shape = rememberSettingsCardShape(CardPosition.BottomStart),
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .padding(start = 12.dp, end = 8.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                CutoutBox(
-                    modifier = Modifier.size(38.dp),
-                    cutoutRadius = 20.dp,
-                    overlayAlignment = Alignment.BottomEnd,
-                    overlay = {
-                        Icon(
-                            modifier = Modifier.size(16.dp),
-                            painter = painterResource(R.drawable.ic_settings_filled),
-                            contentDescription = stringResource(R.string.versions_manage_settings),
-                        )
-                    },
-                ) {
-                    VersionIconImage(
-                        modifier = Modifier.fillMaxSize(),
-                        version = null,
-                    )
-                }
-            }
-        }
-
-        BackgroundCard(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight(),
-            shape = rememberSettingsCardShape(CardPosition.BottomEnd),
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(IntrinsicSize.Max),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .padding(horizontal = 8.dp, vertical = 12.dp),
-                ) {
-                    MarqueeText(
-                        text = "1.21.1",
-                        style = MaterialTheme.typography.labelMedium,
-                    )
-                    MarqueeText(
-                        text = "1.21.1",
-                        style = MaterialTheme.typography.labelSmall,
-                    )
-                }
-                ScalingIconButton(
-                    modifier = Modifier.padding(end = 8.dp),
-                    onClick = {},
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_play_arrow_filled),
-                        contentDescription = stringResource(R.string.main_launch_game),
-                    )
-                }
-            }
-        }
-    }
+    GuideCalloutOverlay(
+        animations = scope.animations,
+        callouts = callouts
+    )
 }
 
 @Composable
 private fun CalloutLabel(
-    content: @Composable ColumnScope.() -> Unit,
+    content: @Composable ColumnScope.() -> Unit
 ) {
     Box(
         modifier = Modifier
             .widthIn(max = 320.dp)
-            .clip(MaterialTheme.shapes.large)
-            .background(Color.Black.copy(alpha = 0.65f)),
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color.Black.copy(alpha = 0.65f))
     ) {
         CompositionLocalProvider(
             LocalTextStyle provides MaterialTheme.typography.bodyMedium
@@ -196,7 +115,7 @@ private fun CalloutLabel(
             Column(
                 modifier = Modifier.padding(all = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
-                content = content,
+                content = content
             )
         }
     }

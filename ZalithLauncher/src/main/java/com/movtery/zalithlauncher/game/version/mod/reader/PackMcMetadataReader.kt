@@ -23,6 +23,7 @@ import com.movtery.zalithlauncher.game.version.mod.LocalMod
 import com.movtery.zalithlauncher.game.version.mod.ModMetadataReader
 import com.movtery.zalithlauncher.game.version.mod.isDisabled
 import com.movtery.zalithlauncher.game.version.mod.meta.PackMcMeta
+import com.movtery.zalithlauncher.game.version.mod.normalizeModDescription
 import com.movtery.zalithlauncher.utils.GSON
 import com.movtery.zalithlauncher.utils.file.UnpackZipException
 import kotlinx.coroutines.Dispatchers
@@ -55,7 +56,7 @@ object PackMcMetadataReader : ModMetadataReader {
                                 id = getRawFileName(modFile),
                                 loader = ModLoader.PACK,
                                 name = getRawFileName(modFile),
-                                description = meta.pack.description.toPlainText(),
+                                description = normalizeModDescription(meta.pack.description.toPlainText()),
                                 version = "",
                                 authors = emptyList(),
                                 icon = null,
@@ -94,7 +95,7 @@ object PackMcMetadataReader : ModMetadataReader {
                         id = rawName,
                         loader = ModLoader.PACK,
                         name = rawName,
-                        description = meta.pack.description.toPlainText(),
+                        description = normalizeModDescription(meta.pack.description.toPlainText()),
                         version = "",
                         authors = emptyList(),
                         icon = null,

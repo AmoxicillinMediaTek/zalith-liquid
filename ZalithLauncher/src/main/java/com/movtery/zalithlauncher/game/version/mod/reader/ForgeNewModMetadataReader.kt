@@ -23,6 +23,7 @@ import com.movtery.zalithlauncher.game.addons.modloader.ModLoader
 import com.movtery.zalithlauncher.game.version.mod.LocalMod
 import com.movtery.zalithlauncher.game.version.mod.ModMetadataReader
 import com.movtery.zalithlauncher.game.version.mod.meta.ForgeNewModMetadata
+import com.movtery.zalithlauncher.game.version.mod.normalizeModDescription
 import com.movtery.zalithlauncher.utils.GSON
 import com.movtery.zalithlauncher.utils.file.UnpackZipException
 import com.movtery.zalithlauncher.utils.logging.Logger
@@ -113,7 +114,7 @@ object ForgeNewModMetadataReader : ModMetadataReader {
                 id = mod.modId,
                 loader = loaderType,
                 name = mod.displayName,
-                description = mod.description,
+                description = normalizeModDescription(mod.description),
                 version = resolvedVersion,
                 authors = mod.authors ?: emptyList(),
                 icon = icon
@@ -199,7 +200,7 @@ object ForgeNewModMetadataReader : ModMetadataReader {
                 id = mod.modId,
                 loader = loaderType,
                 name = mod.displayName,
-                description = mod.description,
+                description = normalizeModDescription(mod.description),
                 version = resolvedVersion,
                 authors = mod.authors ?: emptyList(),
                 icon = icon

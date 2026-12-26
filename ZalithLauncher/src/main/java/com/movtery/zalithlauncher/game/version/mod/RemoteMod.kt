@@ -65,6 +65,7 @@ class RemoteMod(
     override fun matchesQuery(query: String, context: Context?): Boolean {
         return localMod.file.name.contains(query, true) ||
                 localMod.name.contains(query, true) ||
+                localMod.description?.contains(query, true) == true ||
                 projectInfo?.title?.contains(query, true) == true ||
                 mcMod?.getMcmodTitle(localMod.name, context)?.contains(query, true) == true
     }

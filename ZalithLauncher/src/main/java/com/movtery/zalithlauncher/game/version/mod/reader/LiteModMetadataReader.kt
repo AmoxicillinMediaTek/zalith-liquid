@@ -22,6 +22,7 @@ import com.movtery.zalithlauncher.game.addons.modloader.ModLoader
 import com.movtery.zalithlauncher.game.version.mod.LocalMod
 import com.movtery.zalithlauncher.game.version.mod.ModMetadataReader
 import com.movtery.zalithlauncher.game.version.mod.meta.LiteModMetadata
+import com.movtery.zalithlauncher.game.version.mod.normalizeModDescription
 import com.movtery.zalithlauncher.utils.GSON
 import com.movtery.zalithlauncher.utils.file.UnpackZipException
 import kotlinx.coroutines.Dispatchers
@@ -56,7 +57,7 @@ object LiteModMetadataReader : ModMetadataReader {
                             id = metadata.name,
                             loader = ModLoader.LITE_LOADER,
                             name = metadata.name,
-                            description = metadata.description,
+                            description = normalizeModDescription(metadata.description),
                             version = metadata.version,
                             authors = parseAuthors(metadata.author),
                             icon = null //LiteLoader 通常没有图标
@@ -92,7 +93,7 @@ object LiteModMetadataReader : ModMetadataReader {
                     id = metadata.name,
                     loader = ModLoader.LITE_LOADER,
                     name = metadata.name,
-                    description = metadata.description,
+                    description = normalizeModDescription(metadata.description),
                     version = metadata.version,
                     authors = parseAuthors(metadata.author),
                     icon = null //LiteLoader 通常没有图标

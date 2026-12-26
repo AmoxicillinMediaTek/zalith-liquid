@@ -24,6 +24,7 @@ import com.movtery.zalithlauncher.game.addons.modloader.ModLoader
 import com.movtery.zalithlauncher.game.version.mod.LocalMod
 import com.movtery.zalithlauncher.game.version.mod.ModMetadataReader
 import com.movtery.zalithlauncher.game.version.mod.meta.QuiltModMetadata
+import com.movtery.zalithlauncher.game.version.mod.normalizeModDescription
 import com.movtery.zalithlauncher.utils.GSON
 import com.movtery.zalithlauncher.utils.file.UnpackZipException
 import kotlinx.coroutines.Dispatchers
@@ -65,7 +66,7 @@ object QuiltModMetadataReader : ModMetadataReader {
                             id = quiltLoader.id,
                             loader = ModLoader.QUILT,
                             name = quiltLoader.metadata.name,
-                            description = quiltLoader.metadata.description,
+                            description = normalizeModDescription(quiltLoader.metadata.description),
                             version = quiltLoader.version,
                             authors = contributors,
                             icon = icon
@@ -110,7 +111,7 @@ object QuiltModMetadataReader : ModMetadataReader {
                     id = quiltLoader.id,
                     loader = ModLoader.QUILT,
                     name = quiltLoader.metadata.name,
-                    description = quiltLoader.metadata.description,
+                    description = normalizeModDescription(quiltLoader.metadata.description),
                     version = quiltLoader.version,
                     authors = contributors,
                     icon = icon

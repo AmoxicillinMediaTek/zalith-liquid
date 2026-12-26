@@ -23,6 +23,7 @@ import com.movtery.zalithlauncher.game.addons.modloader.ModLoader
 import com.movtery.zalithlauncher.game.version.mod.LocalMod
 import com.movtery.zalithlauncher.game.version.mod.ModMetadataReader
 import com.movtery.zalithlauncher.game.version.mod.meta.FabricModMetadata
+import com.movtery.zalithlauncher.game.version.mod.normalizeModDescription
 import com.movtery.zalithlauncher.utils.GSON
 import com.movtery.zalithlauncher.utils.file.UnpackZipException
 import kotlinx.coroutines.Dispatchers
@@ -74,7 +75,7 @@ object FabricModMetadataReader : ModMetadataReader {
             id = metadata.id,
             loader = ModLoader.FABRIC,
             name = metadata.name,
-            description = metadata.description,
+            description = normalizeModDescription(metadata.description),
             version = metadata.version,
             authors = authors,
             icon = icon
@@ -103,7 +104,7 @@ object FabricModMetadataReader : ModMetadataReader {
                     id = metadata.id,
                     loader = ModLoader.FABRIC,
                     name = metadata.name,
-                    description = metadata.description,
+                    description = normalizeModDescription(metadata.description),
                     version = metadata.version,
                     authors = authors,
                     icon = icon

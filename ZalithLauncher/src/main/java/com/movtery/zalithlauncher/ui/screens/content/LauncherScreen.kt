@@ -18,6 +18,10 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,6 +54,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,6 +68,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
@@ -75,6 +81,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.movtery.cardgrid.state.rememberCardGridState
 import com.movtery.guide.guideNode
@@ -82,6 +91,7 @@ import com.movtery.zalithlauncher.BuildKeys
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
+import com.movtery.zalithlauncher.setting.LauncherSettings
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.CutoutBox
 import com.movtery.zalithlauncher.ui.components.animated
@@ -98,8 +108,15 @@ import com.movtery.zalithlauncher.ui.screens.content.home.server.LocalServerCard
 import com.movtery.zalithlauncher.ui.screens.content.home.version.LocalHomeCardLauncher
 import com.movtery.zalithlauncher.ui.screens.content.home.version.LocalHomeCardVersionSettings
 import com.movtery.zalithlauncher.ui.theme.festivals.FestivalTitleText
-import com.movtery.zalithlauncher.utils.festival.LocalFestivals
+import com.movtery.zalithlauncher.utils.festival.Festival
+import com.movtery.zalithlauncher.utils.festival.getTodayFestivals
+import com.movtery.zalithlauncher.utils.isChinese
 import com.movtery.zalithlauncher.viewmodel.ScreenBackStackViewModel
+import java.time.Duration
+import java.time.LocalDate
+import java.time.LocalDateTime
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 
 /**
  * 底部操作胶囊的常规高度
@@ -155,6 +172,21 @@ private val LaunchButtonMinWidth = 124.dp
  * 窄窗口下启动按钮的最小宽度（仅展示图标）
  */
 private val LaunchButtonNarrowMinWidth = 72.dp
+
+/**
+ * 启动器名称的字号
+ */
+private val LauncherNameSize = 28.sp
+
+/**
+ * 矮窗口下启动器名称的字号
+ */
+private val CompactLauncherNameSize = 22.sp
+
+/**
+ * 节日问候语的字号
+ */
+private val FestivalGreetingSize = 16.sp
 
 /**
  * 启动器主页屏幕
@@ -251,7 +283,7 @@ private fun ContentMenu(
 }
 
 /**
- * 主页底部的胶囊操作栏：启动器名称 + 版本信息 + 版本设置 + 启动按钮
+ * 主页底部的胶囊操作栏：启动器名称 + 节日问候语 + 版本信息 + 版本设置 + 启动按钮
  */
 @Composable
 private fun HomeBottomBar(
@@ -261,7 +293,7 @@ private fun HomeBottomBar(
     modifier: Modifier = Modifier
 ) {
     val configuration = LocalConfiguration.current
-    //窗口高度不足时使用更紧凑的胶囊
+    //窗口高度不足时使用更紧凑的胶囊与字号
     val shortWindow = configuration.screenHeightDp < ShortWindowHeight
     //窗口过窄时启动按钮仅展示图标，避免与版本信息互相挤压
     val narrowWindow = configuration.screenWidthDp < NarrowWindowWidth
@@ -276,7 +308,7 @@ private fun HomeBottomBar(
             .padding(bottom = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        LauncherTitleBar(shortWindow = shortWindow)
+        LauncherTitleColumn(shortWindow = shortWindow)
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -297,34 +329,102 @@ private fun HomeBottomBar(
 }
 
 /**
- * 启动器名称（或节日问候语），居中显示于胶囊上方
+ * 启动器名称与节日问候语，纵向居中显示于胶囊上方
+ *
+ * 名称始终展示；问候语仅在当天存在节日且节日彩蛋开关开启时展示，
+ * 节日结束后会在下一个本地零点自动消失。
  */
 @Composable
-private fun LauncherTitleBar(
+private fun LauncherTitleColumn(
     shortWindow: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val festivals = LocalFestivals.current
-    val style = MaterialTheme.typography.headlineSmall.copy(
-        fontSize = if (shortWindow) 20.sp else 28.sp,
-        fontWeight = FontWeight.SemiBold
-    )
+    val festivals = rememberTodayFestivals()
+    //节日彩蛋开关关闭时同样不展示问候语
+    val festivalEffectsEnabled = LauncherSettings.launcherFestivalEffects.state
+    val showGreeting = festivalEffectsEnabled && festivals.isNotEmpty()
 
-    if (festivals.isEmpty()) {
+    Column(
+        modifier = modifier.animateContentSize(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
         Text(
-            modifier = modifier,
             text = BuildKeys.LAUNCHER_NAME,
-            style = style,
-            maxLines = 1
+            style = MaterialTheme.typography.headlineSmall.copy(
+                fontSize = if (shortWindow) CompactLauncherNameSize else LauncherNameSize,
+                fontWeight = FontWeight.SemiBold
+            ),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
-    } else {
-        FestivalTitleText(
-            modifier = modifier,
-            festivals = festivals,
-            style = style,
-            maxLines = 1
-        )
+
+        if (showGreeting) {
+            AnimatedVisibility(
+                visible = true,
+                enter = fadeIn(animationSpec = tween(durationMillis = 200))
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    FestivalTitleText(
+                        festivals = festivals,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontSize = FestivalGreetingSize
+                        ),
+                        maxLines = 1
+                    )
+                }
+            }
+        }
     }
+}
+
+/**
+ * 记录今天的节日，并在回到前台或跨过本地零点时重新计算
+ *
+ * 复用节日自身的日期判定规则，不在进程启动时固定结果。
+ */
+@Composable
+private fun rememberTodayFestivals(): List<Festival> {
+    val context = LocalContext.current
+    val festivalsState = remember(context) {
+        mutableStateOf(getTodayFestivals(LocalDate.now(), isChinese(context)))
+    }
+
+    fun refresh() {
+        festivalsState.value = getTodayFestivals(LocalDate.now(), isChinese(context))
+    }
+
+    //回到前台时重新计算
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) refresh()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    //跨过本地零点时重新计算
+    LaunchedEffect(context) {
+        while (isActive) {
+            delay(millisUntilNextMidnight())
+            refresh()
+        }
+    }
+
+    return festivalsState.value
+}
+
+/**
+ * 距离下一个本地零点的毫秒数
+ */
+private fun millisUntilNextMidnight(): Long {
+    val now = LocalDateTime.now()
+    val nextMidnight = LocalDate.now().plusDays(1).atStartOfDay()
+    return Duration.between(now, nextMidnight).toMillis().coerceAtLeast(1_000L)
 }
 
 /**

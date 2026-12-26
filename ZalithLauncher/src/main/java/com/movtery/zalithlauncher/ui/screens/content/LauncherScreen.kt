@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -83,10 +84,10 @@ import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.CutoutBox
-import com.movtery.zalithlauncher.ui.components.ScalingIconButton
 import com.movtery.zalithlauncher.ui.components.animated
 import com.movtery.zalithlauncher.ui.components.rememberAnimatedContext
 import com.movtery.zalithlauncher.ui.guide.GuideKeys
+import com.movtery.zalithlauncher.ui.liquidglass.controls.LiquidButton
 import com.movtery.zalithlauncher.ui.liquidglass.glass
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.screens.NormalNavKey
@@ -116,6 +117,11 @@ private val CompactPillHeight = 64.dp
 private const val ShortWindowHeight = 360
 
 /**
+ * 窄窗口判定阈值（屏幕宽度，单位 dp）
+ */
+private const val NarrowWindowWidth = 360
+
+/**
  * 胶囊内部左侧的内容边距
  */
 private val PillPadding = 16.dp
@@ -131,9 +137,24 @@ private val PillPaddingEnd = 8.dp
 private val VersionButtonSize = 48.dp
 
 /**
- * 启动按钮的尺寸
+ * 启动按钮的高度
  */
-private val LaunchButtonSize = 52.dp
+private val LaunchButtonHeight = 52.dp
+
+/**
+ * 矮窗口下启动按钮的高度
+ */
+private val CompactLaunchButtonHeight = 48.dp
+
+/**
+ * 启动按钮的最小宽度
+ */
+private val LaunchButtonMinWidth = 124.dp
+
+/**
+ * 窄窗口下启动按钮的最小宽度（仅展示图标）
+ */
+private val LaunchButtonNarrowMinWidth = 72.dp
 
 /**
  * 启动器主页屏幕
@@ -240,7 +261,10 @@ private fun HomeBottomBar(
     modifier: Modifier = Modifier
 ) {
     val configuration = LocalConfiguration.current
+    //窗口高度不足时使用更紧凑的胶囊
     val shortWindow = configuration.screenHeightDp < ShortWindowHeight
+    //窗口过窄时启动按钮仅展示图标，避免与版本信息互相挤压
+    val narrowWindow = configuration.screenWidthDp < NarrowWindowWidth
 
     Column(
         modifier = modifier
@@ -258,6 +282,13 @@ private fun HomeBottomBar(
 
         BottomPill(
             height = if (shortWindow) CompactPillHeight else PillHeight,
+            launchButtonHeight = if (shortWindow) CompactLaunchButtonHeight else LaunchButtonHeight,
+            launchButtonMinWidth = if (narrowWindow) {
+                LaunchButtonNarrowMinWidth
+            } else {
+                LaunchButtonMinWidth
+            },
+            launchButtonIconOnly = narrowWindow,
             toVersionManageScreen = toVersionManageScreen,
             toVersionSettingsScreen = toVersionSettingsScreen,
             onLaunchGame = onLaunchGame
@@ -304,6 +335,9 @@ private fun LauncherTitleBar(
 @Composable
 private fun BottomPill(
     height: Dp,
+    launchButtonHeight: Dp,
+    launchButtonMinWidth: Dp,
+    launchButtonIconOnly: Boolean,
     toVersionManageScreen: () -> Unit,
     toVersionSettingsScreen: (Version) -> Unit,
     onLaunchGame: (Version?) -> Unit,
@@ -332,7 +366,7 @@ private fun BottomPill(
         //版本信息需要为右侧的按钮预留空间，避免窄屏下互相挤压
         val versionMaxWidth = (
                 maxWidth - PillPadding - PillPaddingEnd -
-                        12.dp - VersionButtonSize - LaunchButtonSize
+                        12.dp - VersionButtonSize - launchButtonMinWidth
                 ).coerceAtLeast(48.dp)
 
         Row(
@@ -415,19 +449,78 @@ private fun BottomPill(
             Spacer(modifier = Modifier.weight(1f))
 
             // 启动按钮
-            ScalingIconButton(
+            PlayButton(
                 modifier = Modifier.guideNode(
                     key = GuideKeys.Main.Step.VersionList,
-                    holeShape = CircleShape
+                    holeShape = RoundedCornerShape(26.dp)
                 ),
-                size = LaunchButtonSize,
-                onClick = { onLaunchGame(null) },
-                enabled = version != null
+                height = launchButtonHeight,
+                minWidth = launchButtonMinWidth,
+                iconOnly = launchButtonIconOnly,
+                enabled = version != null,
+                refreshing = isRefreshing,
+                onClick = { onLaunchGame(null) }
+            )
+        }
+    }
+}
+
+/**
+ * 胶囊内的启动按钮
+ *
+ * 使用 Liquid 胶囊按钮，浅蓝色底 + 深色图标与文字；
+ * 没有选中版本时置灰且不可点击，刷新版本时展示进度指示。
+ */
+@Composable
+private fun PlayButton(
+    height: Dp,
+    minWidth: Dp,
+    iconOnly: Boolean,
+    enabled: Boolean,
+    refreshing: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val contentColor = MaterialTheme.colorScheme.onPrimary
+
+    Box(
+        modifier = modifier.height(height),
+        contentAlignment = Alignment.Center
+    ) {
+        LiquidButton(
+            onClick = onClick,
+            modifier = Modifier.widthIn(min = minWidth),
+            enabled = enabled,
+            tint = MaterialTheme.colorScheme.primary
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_play_arrow_filled),
-                    contentDescription = stringResource(R.string.main_launch_game),
-                )
+                if (refreshing) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        color = contentColor,
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Icon(
+                        modifier = Modifier.size(20.dp),
+                        painter = painterResource(R.drawable.ic_play_arrow_filled),
+                        contentDescription = stringResource(R.string.main_launch_game),
+                        tint = contentColor
+                    )
+                }
+
+                if (!iconOnly) {
+                    Text(
+                        text = stringResource(R.string.main_launch_game),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = contentColor,
+                        maxLines = 1
+                    )
+                }
             }
         }
     }

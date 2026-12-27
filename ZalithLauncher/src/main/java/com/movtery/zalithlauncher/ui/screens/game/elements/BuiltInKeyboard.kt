@@ -75,6 +75,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -574,10 +575,11 @@ private fun Modifier.keyboardRect(rectProvider: () -> Rect): Modifier = this
 @Composable
 private fun BuiltInKeyboard(containerSize: IntSize) {
     val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
     val insets = WindowInsets.safeDrawing
-    val insetLeft = insets.getLeft(density)
+    val insetLeft = insets.getLeft(density, layoutDirection)
     val insetTop = insets.getTop(density)
-    val insetRight = insets.getRight(density)
+    val insetRight = insets.getRight(density, layoutDirection)
     val insetBottom = insets.getBottom(density)
 
     val keyboardBounds = remember(containerSize, insetLeft, insetTop, insetRight, insetBottom, density) {
@@ -844,10 +846,10 @@ private fun KeyboardKey(
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
                     down.consume()
-                    pointerIdRef[0] = down.id
+                    pointerIdRef[0] = down.id.value
                     pressed = true
                     currentHaptic()
-                    currentOnPress(down.id)
+                    currentOnPress(down.id.value)
                     try {
                         while (true) {
                             val event = awaitPointerEvent()

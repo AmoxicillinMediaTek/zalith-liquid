@@ -18,7 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.game
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
@@ -40,7 +40,9 @@ import com.movtery.zalithlauncher.bridge.ZLNativeInvoker
 import com.movtery.zalithlauncher.game.input.AWTCharSender
 import com.movtery.zalithlauncher.game.input.AWTInputEvent
 import com.movtery.zalithlauncher.ui.components.TouchableButton
+import com.movtery.zalithlauncher.ui.components.rememberBoxSize
 import com.movtery.zalithlauncher.ui.control.mouse.VirtualPointerLayout
+import com.movtery.zalithlauncher.ui.screens.game.elements.BuiltInKeyboardHost
 import com.movtery.zalithlauncher.ui.screens.game.elements.ForceCloseOperation
 import com.movtery.zalithlauncher.ui.screens.game.elements.LogBox
 import com.movtery.zalithlauncher.ui.screens.game.elements.LogState
@@ -72,7 +74,9 @@ fun JVMScreen(
             }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val screenSize = rememberBoxSize()
+
         SimpleMouseControlLayout(
             modifier = Modifier.fillMaxSize(),
             sendMousePress = { ZLBridge.sendMousePress(AWTInputEvent.BUTTON1_DOWN_MASK) },
@@ -114,6 +118,12 @@ fun JVMScreen(
             changeLogOutput = {
                 onLogStateChange(logState.next())
             }
+        )
+
+        //内置键盘覆盖层
+        BuiltInKeyboardHost(
+            modifier = Modifier.fillMaxSize(),
+            containerSize = screenSize
         )
     }
 }

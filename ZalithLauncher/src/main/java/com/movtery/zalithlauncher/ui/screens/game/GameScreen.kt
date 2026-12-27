@@ -105,6 +105,7 @@ import com.movtery.zalithlauncher.ui.control.gyroscope.isGyroscopeAvailable
 import com.movtery.zalithlauncher.ui.control.hotbarPercentage
 import com.movtery.zalithlauncher.ui.control.input.TextInputMode
 import com.movtery.zalithlauncher.ui.control.mouse.SwitchableMouseLayout
+import com.movtery.zalithlauncher.ui.screens.game.elements.BuiltInKeyboardHost
 import com.movtery.zalithlauncher.ui.screens.game.elements.DraggableGameBall
 import com.movtery.zalithlauncher.ui.screens.game.elements.ForceCloseOperation
 import com.movtery.zalithlauncher.ui.screens.game.elements.GameMenuSubscreen
@@ -867,6 +868,12 @@ fun GameScreen(
                 )
             }
         }
+
+        //内置键盘覆盖层：只消费键盘自身区域内的触摸，其余触摸仍可穿透到游戏
+        BuiltInKeyboardHost(
+            modifier = Modifier.fillMaxSize(),
+            containerSize = screenSize
+        )
     }
 
     LaunchedEffect(Unit) {

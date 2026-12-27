@@ -11,6 +11,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.movtery.zalithlauncher.game.sdl.SdlBridge;
+import com.movtery.zalithlauncher.game.input.InputMethodFacade;
 
 import org.libsdl.app.SDLActivity;
 
@@ -37,6 +38,11 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
     private InputListener mListener;
 
     public void enableKeyboard() {
+        // 启用内置键盘时，不弹出系统输入法，也不启用隐藏编辑器
+        if (InputMethodFacade.isBuiltInEnabled()) {
+            InputMethodFacade.show();
+            return;
+        }
         // 仅当游戏运行在 SDL 渲染路径（MC 26.3+）时由 SDL 输入框接管；
         // 仅手柄子系统初始化 SDL 时（如 MC 26.2 挂 Controlify）游戏输入仍走 GLFW 桥，
         // 委托给 SDL 通道只会被拒绝，须回落到启动器侧输入
@@ -66,6 +72,17 @@ public class TouchCharInput extends androidx.appcompat.widget.AppCompatEditText 
     }
 
     public void disableKeyboard() {
+        // 启用内置键盘时，改为隐藏内置键盘，不触碰系统输入法与 SDL 输入通道
+        if (InputMethodFacade.isBuiltInEnabled()) {
+            InputMethodFacade.hide();
+            clearFocus();
+            setVisibility(GONE);
+            setEnabled(false);
+            if (sActiveInput == this) {
+                sActiveInput = null;
+            }
+            return;
+        }
         // 与 enableKeyboard 同条件分流：非 SDL 渲染路径时输入走的是启动器侧编辑器，
         // 此时把关闭动作委托给 SDL 通道只会落空
         if (SdlBridge.getSdlEnabled() && SdlBridge.isSdlRenderActive()) {

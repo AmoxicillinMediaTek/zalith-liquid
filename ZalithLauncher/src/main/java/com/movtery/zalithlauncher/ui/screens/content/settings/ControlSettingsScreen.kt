@@ -167,6 +167,14 @@ fun ControlSettingsScreen(
 
                     SwitchSettingsCard(
                         modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Middle,
+                        unit = ControlSettings.builtInKeyboard,
+                        title = stringResource(R.string.settings_control_built_in_keyboard_title),
+                        summary = stringResource(R.string.settings_control_built_in_keyboard_summary)
+                    )
+
+                    SwitchSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
                         position = CardPosition.Bottom,
                         unit = ControlSettings.mouseSideButtonDetection,
                         title = stringResource(R.string.settings_control_mouse_side_button_title),

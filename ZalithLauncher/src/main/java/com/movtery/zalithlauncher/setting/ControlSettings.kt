@@ -22,6 +22,7 @@ import com.movtery.zalithlauncher.setting.enums.GamepadInputMode
 import com.movtery.zalithlauncher.setting.enums.GestureActionType
 import com.movtery.zalithlauncher.setting.enums.MouseControlMode
 import com.movtery.zalithlauncher.setting.enums.MouseTouchBlockMode
+import com.movtery.zalithlauncher.game.input.BuiltInKeyboardGeometry
 import com.movtery.zalithlauncher.ui.control.gamepad.JoystickMode
 import com.movtery.zalithlauncher.ui.control.mouse.CENTER_HOTSPOT
 import com.movtery.zalithlauncher.ui.control.mouse.CursorHotspot
@@ -132,6 +133,19 @@ object ControlSettings : SettingsRegistry() {
      * SDL 下是否允许自动唤起输入法
      */
     val sdlAutoShowIme = boolSetting("sdlAutoShowIme", true)
+
+    /**
+     * 内置键盘
+     */
+    val builtInKeyboard = boolSetting("builtInKeyboard", false)
+
+    /**
+     * 内置键盘的几何信息（位置与尺寸，相对容器大小的比例）
+     */
+    val builtInKeyboardGeometry = parcelableSetting(
+        "builtInKeyboardGeometry",
+        BuiltInKeyboardGeometry()
+    )
 
     /**
      * 输入时是否默认弹出游戏画面放大镜

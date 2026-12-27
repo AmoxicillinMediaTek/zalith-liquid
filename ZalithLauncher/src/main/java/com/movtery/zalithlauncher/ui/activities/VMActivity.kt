@@ -102,6 +102,7 @@ import com.movtery.zalithlauncher.bridge.ZLBridgeStates
 import com.movtery.zalithlauncher.game.account.Account
 import com.movtery.zalithlauncher.game.input.AWTCharSender
 import com.movtery.zalithlauncher.game.input.CharacterSenderStrategy
+import com.movtery.zalithlauncher.game.input.InputMethodFacade
 import com.movtery.zalithlauncher.game.input.LWJGLCharSender
 import com.movtery.zalithlauncher.game.launch.GameLauncher
 import com.movtery.zalithlauncher.game.launch.GameProcessCleaner
@@ -233,7 +234,14 @@ class VMViewModel : ViewModel() {
     }
 
     var sender: CharacterSenderStrategy = LWJGLCharSender
-        private set
+        private set(value) {
+            field = value
+            InputMethodFacade.setSender(value)
+        }
+
+    init {
+        InputMethodFacade.setSender(sender)
+    }
 
     private val _openFolderOperation = MutableStateFlow<OpenFolderOperation>(OpenFolderOperation.None)
     /** 启动器内浏览目录（将文件导入该目录） */
@@ -532,6 +540,8 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
 
         getSystemService(DisplayManager::class.java)?.registerDisplayListener(displayListener, null)
         applyMaxRefreshRatePolicy()
+        //供输入法统一入口在需要时隐藏可能已弹出的系统输入法
+        InputMethodFacade.attachRootView(window?.decorView)
 
         //错误信息展示
         lifecycleScope.launch {
@@ -556,7 +566,12 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
                         musicPlayerViewModel.open()
                     }
                     is EventViewModel.Event.Game.SwitchIme -> {
-                        vmViewModel.textInputMode = event.mode ?: vmViewModel.textInputMode.switch()
+                        if (InputMethodFacade.isBuiltInEnabled()) {
+                            //启用内置键盘时，切换输入法即切换内置键盘的显示状态
+                            InputMethodFacade.toggle()
+                        } else {
+                            vmViewModel.textInputMode = event.mode ?: vmViewModel.textInputMode.switch()
+                        }
                     }
                     is EventViewModel.Event.Game.KeyHandle -> {
                         vmViewModel.keyHandle = event.handle
@@ -721,6 +736,8 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
     private fun onSessionReady(layout: VMOperation.Layout) {
         refreshTaskDescription()
         applyNativeWindowState()
+        //把当前会话的字符发送策略交给内置键盘
+        InputMethodFacade.setSender(layout.session.inputSender)
         //首次 onResume 可能发生在 Loading 期间，此时需要补齐 Handler 的恢复回调
         if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
             layout.session.handler.onResume()
@@ -768,6 +785,7 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
     override fun onPause() {
         super.onPause()
         cancelPendingSurfaceLaunch()
+        InputMethodFacade.hide()
         nativeWindowFocused = 0
         nativeWindowHovered = 0
         MouseSideButtons.releaseAll()
@@ -786,6 +804,7 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
 
     override fun onStop() {
         super.onStop()
+        InputMethodFacade.hide()
         MouseSideButtons.releaseAll()
         musicPlayerViewModel.onBackground()
         nativeWindowHovered = 0
@@ -796,6 +815,7 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
         super.onWindowFocusChanged(hasFocus)
         nativeWindowFocused = if (hasFocus) 1 else 0
         if (!hasFocus) {
+            InputMethodFacade.hide()
             MouseSideButtons.releaseAll()
             if (vmViewModel.currentLayout != null) {
                 CallbackBridge.resetInputState()
@@ -937,6 +957,8 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
 
     override fun onDestroy() {
         cancelPendingSurfaceLaunch()
+        InputMethodFacade.hide()
+        InputMethodFacade.attachRootView(null)
         MouseSideButtons.releaseAll()
         availableSurfaceTexture = null
         surfaceGeneration++
@@ -985,7 +1007,11 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
         if (isPressed && code != null && event.keyCode == code) {
             //用户按下了绑定呼出输入法的按键
             //开启或关闭输入法
-            vmViewModel.textInputMode = vmViewModel.textInputMode.switch()
+            if (InputMethodFacade.isBuiltInEnabled()) {
+                InputMethodFacade.toggle()
+            } else {
+                vmViewModel.textInputMode = vmViewModel.textInputMode.switch()
+            }
             return true
         }
         if (vmViewModel.textInputMode == TextInputMode.ENABLE) {

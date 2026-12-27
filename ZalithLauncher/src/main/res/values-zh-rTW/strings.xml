@@ -985,6 +985,8 @@
     <string name="settings_control_physical_key_bind_ime_summary">點擊綁定按鍵，用於在遊戲內呼叫輸入法</string>
     <string name="settings_control_physical_key_bind_ime_bound">已綁定按鍵：%s</string>
     <string name="settings_control_physical_key_bind_ime_un_bind">未綁定</string>
+    <string name="settings_control_built_in_keyboard_title">內建鍵盤</string>
+    <string name="settings_control_built_in_keyboard_summary">按下「切換輸入法」或帶有該操作的按鍵時，使用啟動器內建的螢幕鍵盤代替 Android 輸入法。可移動、可調整大小。僅支援英文 QWERTY 佈局。</string>
     <string name="settings_control_mouse_side_button_title">滑鼠側鍵偵測（按鍵4與5）</string>
     <string name="settings_control_mouse_side_button_summary">偵測外接滑鼠的側鍵（後退和前進），並將其作為滑鼠按鍵 4 和 5 傳送給遊戲。遊戲進行時，它們將不再作為 Android 返回鍵使用。</string>
     <string name="settings_control_mouse_physical_mouse_mode_title">實體滑鼠控制</string>

@@ -1104,6 +1104,8 @@
     <string name="settings_control_physical_key_bind_ime_summary">点击绑定一个按键，用于在游戏内呼出输入法</string>
     <string name="settings_control_physical_key_bind_ime_bound">已绑定按键：%s</string>
     <string name="settings_control_physical_key_bind_ime_un_bind">未绑定</string>
+    <string name="settings_control_built_in_keyboard_title">内置键盘</string>
+    <string name="settings_control_built_in_keyboard_summary">按下“切换输入法”或带有该操作的按键时，使用启动器自带的屏幕键盘代替 Android 输入法。可移动、可调整大小。仅支持英文 QWERTY 布局。</string>
     <string name="settings_control_mouse_side_button_title">鼠标侧键检测（按键4和5）</string>
     <string name="settings_control_mouse_side_button_summary">检测外接鼠标的侧键（后退和前进），并将其作为鼠标按键 4 和 5 发送给游戏。游戏进行时，它们将不再作为 Android 返回键使用。</string>
     <string name="settings_control_mouse_physical_mouse_mode_title">实体鼠标控制</string>

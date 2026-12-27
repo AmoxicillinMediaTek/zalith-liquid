@@ -31,6 +31,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.FrameLayout;
 
 import com.movtery.zalithlauncher.game.sdl.SdlBridge;
+import com.movtery.zalithlauncher.game.input.InputMethodFacade;
 import com.movtery.zalithlauncher.ui.control.input.TouchCharInput;
 
 /**
@@ -139,6 +140,11 @@ final class SdlImeController {
     }
 
     private static void doShow(Source source, int inputType, int x, int y, int w, int h) {
+        // 启用内置键盘时，不弹出系统输入法，改用内置键盘
+        if (InputMethodFacade.isBuiltInEnabled()) {
+            InputMethodFacade.show();
+            return;
+        }
         if (SDLActivity.mLayout == null) {
             Log.w(TAG, "IME: no layout available, show by " + source + " ignored");
             return;
@@ -216,6 +222,9 @@ final class SdlImeController {
     }
 
     private static void doHide(Source source) {
+        if (InputMethodFacade.isBuiltInEnabled()) {
+            InputMethodFacade.hide();
+        }
         if (mForcedByLauncher && source != Source.GAME) {
             // 还原启动器代开的 native 通道（游戏自行关闭时已无需重复操作）
             SdlBridge.setNativeTextInputActive(false);

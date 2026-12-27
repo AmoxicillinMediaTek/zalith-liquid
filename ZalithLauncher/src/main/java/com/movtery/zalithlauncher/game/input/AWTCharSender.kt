@@ -20,6 +20,7 @@ package com.movtery.zalithlauncher.game.input
 
 import android.view.KeyEvent
 import android.view.MotionEvent
+import com.movtery.inputmap.keycodes.LwjglGlfwKeycode
 import com.movtery.zalithlauncher.bridge.ZLBridge
 
 object AWTCharSender : CharacterSenderStrategy {
@@ -89,6 +90,64 @@ object AWTCharSender : CharacterSenderStrategy {
 
     override fun sendModifierCtrl(press: Boolean) {
         ZLBridge.sendKey(' ', AWTInputEvent.VK_CONTROL, if (press) 1 else 0)
+    }
+
+    /**
+     * AWT 按键桥没有修饰键掩码，忽略 modifiers 直接发送字符
+     */
+    override fun sendChar(character: Char, modifiers: Int) {
+        sendChar(character)
+    }
+
+    /**
+     * 发送独立按键事件
+     *
+     * AWT 按键桥没有按住/抬起语义，只在按下时发送一次；
+     * 只映射 Tab、Escape、Enter、Backspace、方向键、Home/End、PageUp/PageDown、Insert、Delete 与 F1~F12，
+     * 其余键（包括字母数字等可打印键，它们通过 [sendChar] 输入）会被忽略，避免重复输入。
+     */
+    override fun sendKey(glfwKeycode: Int, modifiers: Int, down: Boolean) {
+        if (!down) return
+        val vk = awtKeycode(glfwKeycode) ?: return
+        ZLBridge.sendKey(' ', vk)
+    }
+
+    override fun supportsKeyEvents(): Boolean = true
+
+    /**
+     * 将 GLFW 键值转换为 AWT 虚拟键值，未映射的键返回 null
+     */
+    private fun awtKeycode(glfwKeycode: Int): Int? {
+        return when (glfwKeycode) {
+            LwjglGlfwKeycode.GLFW_KEY_TAB.toInt() -> AWTInputEvent.VK_TAB
+            LwjglGlfwKeycode.GLFW_KEY_ESCAPE.toInt() -> AWTInputEvent.VK_ESCAPE
+            LwjglGlfwKeycode.GLFW_KEY_ENTER.toInt(),
+            LwjglGlfwKeycode.GLFW_KEY_KP_ENTER.toInt() -> AWTInputEvent.VK_ENTER
+            LwjglGlfwKeycode.GLFW_KEY_BACKSPACE.toInt() -> AWTInputEvent.VK_BACK_SPACE
+            LwjglGlfwKeycode.GLFW_KEY_LEFT.toInt() -> AWTInputEvent.VK_LEFT
+            LwjglGlfwKeycode.GLFW_KEY_RIGHT.toInt() -> AWTInputEvent.VK_RIGHT
+            LwjglGlfwKeycode.GLFW_KEY_UP.toInt() -> AWTInputEvent.VK_UP
+            LwjglGlfwKeycode.GLFW_KEY_DOWN.toInt() -> AWTInputEvent.VK_DOWN
+            LwjglGlfwKeycode.GLFW_KEY_HOME.toInt() -> AWTInputEvent.VK_HOME
+            LwjglGlfwKeycode.GLFW_KEY_END.toInt() -> AWTInputEvent.VK_END
+            LwjglGlfwKeycode.GLFW_KEY_PAGE_UP.toInt() -> AWTInputEvent.VK_PAGE_UP
+            LwjglGlfwKeycode.GLFW_KEY_PAGE_DOWN.toInt() -> AWTInputEvent.VK_PAGE_DOWN
+            LwjglGlfwKeycode.GLFW_KEY_INSERT.toInt() -> AWTInputEvent.VK_INSERT
+            LwjglGlfwKeycode.GLFW_KEY_DELETE.toInt() -> AWTInputEvent.VK_DELETE
+            LwjglGlfwKeycode.GLFW_KEY_F1.toInt() -> AWTInputEvent.VK_F1
+            LwjglGlfwKeycode.GLFW_KEY_F2.toInt() -> AWTInputEvent.VK_F2
+            LwjglGlfwKeycode.GLFW_KEY_F3.toInt() -> AWTInputEvent.VK_F3
+            LwjglGlfwKeycode.GLFW_KEY_F4.toInt() -> AWTInputEvent.VK_F4
+            LwjglGlfwKeycode.GLFW_KEY_F5.toInt() -> AWTInputEvent.VK_F5
+            LwjglGlfwKeycode.GLFW_KEY_F6.toInt() -> AWTInputEvent.VK_F6
+            LwjglGlfwKeycode.GLFW_KEY_F7.toInt() -> AWTInputEvent.VK_F7
+            LwjglGlfwKeycode.GLFW_KEY_F8.toInt() -> AWTInputEvent.VK_F8
+            LwjglGlfwKeycode.GLFW_KEY_F9.toInt() -> AWTInputEvent.VK_F9
+            LwjglGlfwKeycode.GLFW_KEY_F10.toInt() -> AWTInputEvent.VK_F10
+            LwjglGlfwKeycode.GLFW_KEY_F11.toInt() -> AWTInputEvent.VK_F11
+            LwjglGlfwKeycode.GLFW_KEY_F12.toInt() -> AWTInputEvent.VK_F12
+            else -> null
+        }
     }
 
     /**

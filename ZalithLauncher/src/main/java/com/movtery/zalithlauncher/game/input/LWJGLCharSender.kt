@@ -57,6 +57,22 @@ object LWJGLCharSender : CharacterSenderStrategy {
         CallbackBridge.sendChar(character, 0)
     }
 
+    override fun sendChar(character: Char, modifiers: Int) {
+        CallbackBridge.sendChar(character, modifiers)
+    }
+
+    /**
+     * 发送独立按键事件
+     *
+     * 只发送按键本身，不附带字符（'\u0000' 为控制字符，不会额外产生字符事件）；
+     * SDL 渲染路径下 CallbackBridge 会同步转发给 SDL 的按键通道，因此无需单独的 SDL 发送器。
+     */
+    override fun sendKey(glfwKeycode: Int, modifiers: Int, down: Boolean) {
+        CallbackBridge.sendKeycode(glfwKeycode, '\u0000', 0, modifiers, down)
+    }
+
+    override fun supportsKeyEvents(): Boolean = true
+
     override fun sendOther(key: KeyEvent) {
         EfficientAndroidLWJGLKeycode.getIndexByKey(key.keyCode)
             .takeIf { it >= 0 }

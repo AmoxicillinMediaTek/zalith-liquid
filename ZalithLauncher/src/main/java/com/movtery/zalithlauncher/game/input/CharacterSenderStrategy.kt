@@ -86,4 +86,31 @@ interface CharacterSenderStrategy {
      * Typically used for shortcut combinations such as copy, paste, or other control commands
      */
     fun sendModifierCtrl(press: Boolean)
+
+    /**
+     * 发送字符并附带 GLFW 修饰键掩码
+     *
+     * 默认实现忽略修饰键，保持与旧实现兼容。
+     * @param character 需要发送的字符
+     * @param modifiers GLFW 修饰键掩码（GLFW_MOD_*）
+     */
+    fun sendChar(character: Char, modifiers: Int) {
+        sendChar(character)
+    }
+
+    /**
+     * 发送一次独立按键事件（按下或抬起），不附带字符
+     *
+     * 默认实现不做任何事；不支持按键事件的发送器需要重写并让 [supportsKeyEvents] 返回 true。
+     * @param glfwKeycode GLFW 键值（LwjglGlfwKeycode.GLFW_KEY_*）
+     * @param modifiers GLFW 修饰键掩码（GLFW_MOD_*）
+     * @param down true 表示按下，false 表示抬起
+     */
+    fun sendKey(glfwKeycode: Int, modifiers: Int, down: Boolean) {
+    }
+
+    /**
+     * 是否支持独立按键事件（[sendKey]）
+     */
+    fun supportsKeyEvents(): Boolean = false
 }
